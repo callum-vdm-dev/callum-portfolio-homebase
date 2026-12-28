@@ -2,7 +2,8 @@
 /**
  * @var homepageContents content from the db to inject into the page.
  */
-$this->setLayout('public')
+$this->setLayout('public');
+$this->assign('title', 'Home');
 ?>
 <!-- Header -->
 <section id="header">
