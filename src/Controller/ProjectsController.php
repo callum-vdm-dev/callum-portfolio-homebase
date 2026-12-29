@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use Cake\Database\Expression\QueryExpression;
+use Cake\Http\Exception\NotFoundException;
 use Cake\ORM\TableRegistry;
 
 /**
@@ -167,7 +168,12 @@ class ProjectsController extends AppController
         $this->viewBuilder()->setLayout('public');
 
         $project = $this->Projects->find()
-            ->contain(['Users', 'Posts']) // Add associations as needed
+            ->contain([
+                'Users',
+                'Posts' => fn($query) => $query
+                    ->where(['Posts.status' => 'published'])
+                    ->order(['Posts.created' => 'DESC']),
+            ])
             ->where(['Projects.slug' => $slug, 'Projects.status !=' => 'archived'])
             ->first();
 

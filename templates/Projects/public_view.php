@@ -46,7 +46,7 @@ $this->assign('title', $project->title);
                 <?php endif ?>
                 <?php if(!empty($project->posts)): ?>
                 <li class="list-inline-item">
-                    <a href="" target="_blank" class="btn btn-outline-secondary btn-lg" data-bs-toggle="modal" data-bs-target="#relatedPostsModal">Related Posts</a>
+                    <a href="#" class="btn btn-outline-secondary btn-lg" data-bs-toggle="modal" data-bs-target="#relatedPostsModal">Related Posts</a>
                 </li>
                 <?php endif ?>
             </ul>
