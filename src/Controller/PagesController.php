@@ -72,6 +72,7 @@ class PagesController extends AppController
             $subpage = $path[1];
         }
         $this->set(compact('page', 'subpage'));
+        $this->set('pageTitle', $page === 'home' ? 'Home' : ucfirst((string) $page));
 
         //Injecting content from db into pages
         if ($page === 'home') {

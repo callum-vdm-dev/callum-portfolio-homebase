@@ -146,6 +146,7 @@ class PostsController extends AppController
 
         $this->viewBuilder()->setLayout('public');
         $this->set(compact('posts'));
+        $this->set('pageTitle', 'Blog');
     }
 
     public function publicView(string $slug): void
@@ -162,6 +163,7 @@ class PostsController extends AppController
         }
 
         $this->set(compact('post'));
+        $this->set('pageTitle', $post->title);
     }
 
     public function uploadImage()
