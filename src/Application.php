@@ -16,6 +16,12 @@ declare(strict_types=1);
  */
 namespace App;
 
+use App\Middleware\RateLimitMiddleware;
+use App\Middleware\SecurityHeadersMiddleware;
+use Authentication\AuthenticationService;
+use Authentication\AuthenticationServiceInterface;
+use Authentication\AuthenticationServiceProviderInterface;
+use Authentication\Middleware\AuthenticationMiddleware;
 use Cake\Core\Configure;
 use Cake\Core\ContainerInterface;
 use Cake\Datasource\FactoryLocator;
@@ -27,13 +33,9 @@ use Cake\Http\MiddlewareQueue;
 use Cake\ORM\Locator\TableLocator;
 use Cake\Routing\Middleware\AssetMiddleware;
 use Cake\Routing\Middleware\RoutingMiddleware;
-
-use Authentication\AuthenticationService;
-use Authentication\AuthenticationServiceInterface;
-use Authentication\AuthenticationServiceProviderInterface;
-use Authentication\Middleware\AuthenticationMiddleware;
 use Cake\Routing\Router;
 use Psr\Http\Message\ServerRequestInterface;
+
 /**
  * Application setup class.
  *
@@ -57,7 +59,7 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
         if (PHP_SAPI !== 'cli') {
             FactoryLocator::add(
                 'Table',
-                (new TableLocator())->allowFallbackClass(false)
+                (new TableLocator())->allowFallbackClass(false),
             );
         }
     }
@@ -97,18 +99,19 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
                 'httponly' => true,
             ]))
 
-            ->add(new RoutingMiddleware($this))
-            ->add(new BodyParserMiddleware())
             // Add the AuthenticationMiddleware. It should be after routing and body parser.
             ->add(new AuthenticationMiddleware($this))
             // Add the RateLimitMiddleware to limit requests per IP
-            ->add(new \App\Middleware\RateLimitMiddleware())
+            ->add(new RateLimitMiddleware())
             // Add security headers middleware to set security headers
-            ->add(new \App\Middleware\SecurityHeadersMiddleware());
+            ->add(new SecurityHeadersMiddleware());
 
         return $middlewareQueue;
     }
 
+    /**
+     * @inheritDoc
+     */
     public function getAuthenticationService(ServerRequestInterface $request): AuthenticationServiceInterface
     {
         $authenticationService = new AuthenticationService([
