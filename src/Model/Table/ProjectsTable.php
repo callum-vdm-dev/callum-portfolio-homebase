@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -13,7 +12,6 @@ use Cake\Validation\Validator;
  *
  * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Users
  * @property \App\Model\Table\PostsTable&\Cake\ORM\Association\HasMany $Posts
- *
  * @method \App\Model\Entity\Project newEmptyEntity()
  * @method \App\Model\Entity\Project newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\Project> newEntities(array $data, array $options = [])
@@ -27,7 +25,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\Project>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Project> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Project>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Project>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Project>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Project> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class ProjectsTable extends Table
@@ -64,6 +61,18 @@ class ProjectsTable extends Table
      */
     public function validationDefault(Validator $validator): Validator
     {
+        $httpUrlRule = static function (mixed $value): bool {
+            if ($value === null || $value === '') {
+                return true;
+            }
+            if (!is_string($value) || !filter_var($value, FILTER_VALIDATE_URL)) {
+                return false;
+            }
+            $scheme = parse_url($value, PHP_URL_SCHEME);
+
+            return $scheme === 'http' || $scheme === 'https';
+        };
+
         $validator
             ->scalar('title')
             ->maxLength('title', 255)
@@ -75,6 +84,10 @@ class ProjectsTable extends Table
             ->maxLength('slug', 255)
             ->requirePresence('slug', 'create')
             ->notEmptyString('slug')
+            ->add('slug', 'slug-format', [
+                'rule' => static fn(string $value): bool => (bool)preg_match('/^[a-z0-9-]+$/', $value),
+                'message' => 'Slugs may only contain lowercase letters, numbers and hyphens.',
+            ])
             ->add('slug', 'unique', ['rule' => 'validateUnique', 'provider' => 'table']);
 
         $validator
@@ -84,16 +97,25 @@ class ProjectsTable extends Table
         $validator
             ->scalar('github_url')
             ->maxLength('github_url', 255)
-            ->allowEmptyString('github_url');
+            ->allowEmptyString('github_url')
+            ->add('github_url', 'http-url', [
+                'rule' => $httpUrlRule,
+                'message' => 'URL must use the http or https scheme.',
+            ]);
 
         $validator
             ->scalar('live_url')
             ->maxLength('live_url', 255)
-            ->allowEmptyString('live_url');
+            ->allowEmptyString('live_url')
+            ->add('live_url', 'http-url', [
+                'rule' => $httpUrlRule,
+                'message' => 'URL must use the http or https scheme.',
+            ]);
 
         $validator
             ->scalar('status')
-            ->notEmptyString('status');
+            ->notEmptyString('status')
+            ->inList('status', ['in_progress', 'completed', 'archived']);
 
         $validator
             ->date('start_date')
