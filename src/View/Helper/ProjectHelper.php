@@ -12,11 +12,11 @@ class ProjectHelper extends Helper
      * Extracts and returns the text after the first <h1> or <h2> element,
      * and then truncates it to a specified character limit.
      *
-     * @param string $html The HTML content from which to extract the summary.
+     * @param string|null $html The HTML content from which to extract the summary.
      * @param int $limit The maximum number of characters allowed (default 150).
      * @return string The extracted and truncated summary text.
      */
-    public function extractSummaryAfterHeading(string $html, int $limit = 200): string
+    public function extractSummaryAfterHeading(?string $html = null, int $limit = 200): string
     {
         $html = (string)($html ?? '');
         //Split the HTML on the first <h1> or <h2> tag.
@@ -42,10 +42,10 @@ class ProjectHelper extends Helper
      * Extracts and returns the text after the first <h1> or <h2> element,
      * and then splits it into two distinct lines of 50 characters each.
      *
-     * @param string $html The HTML content from which to extract the teaser.
+     * @param string|null $html The HTML content from which to extract the teaser.
      * @return array An array with two elements: line1 and line2 (can be empty if not enough content).
      */
-    public function extractTwoLineTeaser(string $html): array
+    public function extractTwoLineTeaser(?string $html = null): array
     {
         $html = (string)($html ?? '');
         // Strip out the first <h1> or <h2>
