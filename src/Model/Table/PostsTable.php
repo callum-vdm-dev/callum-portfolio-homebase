@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -13,7 +12,6 @@ use Cake\Validation\Validator;
  *
  * @property \App\Model\Table\ProjectsTable&\Cake\ORM\Association\BelongsTo $Projects
  * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Users
- *
  * @method \App\Model\Entity\Post newEmptyEntity()
  * @method \App\Model\Entity\Post newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\Post> newEntities(array $data, array $options = [])
@@ -27,11 +25,24 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\Post>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Post> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Post>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Post>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Post>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Post> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class PostsTable extends Table
 {
+    /**
+     * Allowed `status` values, mirroring the admin form options.
+     *
+     * @var list<string>
+     */
+    public const STATUSES = ['draft', 'published', 'archived'];
+
+    /**
+     * Slug pattern used by the public route placeholders in `config/routes.php`.
+     *
+     * @var string
+     */
+    public const SLUG_PATTERN = '/^[a-z0-9\-]+$/';
+
     /**
      * Initialize method
      *
@@ -76,6 +87,7 @@ class PostsTable extends Table
             ->maxLength('slug', 255)
             ->requirePresence('slug', 'create')
             ->notEmptyString('slug')
+            ->regex('slug', self::SLUG_PATTERN, 'Only lowercase letters, numbers and hyphens are allowed.')
             ->add('slug', 'unique', ['rule' => 'validateUnique', 'provider' => 'table']);
 
         $validator
@@ -84,7 +96,8 @@ class PostsTable extends Table
 
         $validator
             ->scalar('status')
-            ->notEmptyString('status');
+            ->notEmptyString('status')
+            ->inList('status', self::STATUSES, 'The selected status is not a valid post status.');
 
         $validator
             ->integer('project_id')

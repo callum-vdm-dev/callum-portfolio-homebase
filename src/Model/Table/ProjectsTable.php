@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -13,7 +12,6 @@ use Cake\Validation\Validator;
  *
  * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Users
  * @property \App\Model\Table\PostsTable&\Cake\ORM\Association\HasMany $Posts
- *
  * @method \App\Model\Entity\Project newEmptyEntity()
  * @method \App\Model\Entity\Project newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\Project> newEntities(array $data, array $options = [])
@@ -27,11 +25,24 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\Project>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Project> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Project>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Project>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Project>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Project> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class ProjectsTable extends Table
 {
+    /**
+     * Allowed `status` values, mirroring the admin form options.
+     *
+     * @var list<string>
+     */
+    public const STATUSES = ['in_progress', 'completed', 'archived'];
+
+    /**
+     * Slug pattern used by the public routes in `config/routes.php`.
+     *
+     * @var string
+     */
+    public const SLUG_PATTERN = '/^[a-z0-9\-]+$/';
+
     /**
      * Initialize method
      *
@@ -75,6 +86,7 @@ class ProjectsTable extends Table
             ->maxLength('slug', 255)
             ->requirePresence('slug', 'create')
             ->notEmptyString('slug')
+            ->regex('slug', self::SLUG_PATTERN, 'Only lowercase letters, numbers and hyphens are allowed.')
             ->add('slug', 'unique', ['rule' => 'validateUnique', 'provider' => 'table']);
 
         $validator
@@ -84,16 +96,25 @@ class ProjectsTable extends Table
         $validator
             ->scalar('github_url')
             ->maxLength('github_url', 255)
-            ->allowEmptyString('github_url');
+            ->allowEmptyString('github_url')
+            ->add('github_url', 'httpUrl', [
+                'rule' => static fn(mixed $value): bool => static::isValidHttpUrl($value),
+                'message' => 'Must be a valid http or https URL.',
+            ]);
 
         $validator
             ->scalar('live_url')
             ->maxLength('live_url', 255)
-            ->allowEmptyString('live_url');
+            ->allowEmptyString('live_url')
+            ->add('live_url', 'httpUrl', [
+                'rule' => static fn(mixed $value): bool => static::isValidHttpUrl($value),
+                'message' => 'Must be a valid http or https URL.',
+            ]);
 
         $validator
             ->scalar('status')
-            ->notEmptyString('status');
+            ->notEmptyString('status')
+            ->inList('status', self::STATUSES, 'The selected status is not a valid project status.');
 
         $validator
             ->date('start_date')
@@ -104,6 +125,25 @@ class ProjectsTable extends Table
             ->allowEmptyString('user_id');
 
         return $validator;
+    }
+
+    /**
+     * Validates that a value is empty or a usable http(s) URL.
+     *
+     * @param mixed $value Value to check.
+     * @return bool True when empty or a valid http(s) URL.
+     */
+    public static function isValidHttpUrl(mixed $value): bool
+    {
+        if ($value === null || $value === '') {
+            return true;
+        }
+
+        if (!is_string($value) || filter_var($value, FILTER_VALIDATE_URL) === false) {
+            return false;
+        }
+
+        return in_array(parse_url($value, PHP_URL_SCHEME), ['http', 'https'], true);
     }
 
     /**
