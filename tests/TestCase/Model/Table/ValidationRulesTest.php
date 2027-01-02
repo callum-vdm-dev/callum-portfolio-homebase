@@ -8,6 +8,7 @@ use App\Model\Table\ProjectsTable;
 use Cake\ORM\Table;
 use Cake\TestSuite\TestCase;
 use Cake\Validation\Validator;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * DB-free validation tests for ProjectsTable::validationDefault() and
@@ -81,8 +82,8 @@ class ValidationRulesTest extends TestCase
 
     /**
      * @param mixed $slug
-     * @dataProvider invalidSlugProvider
      */
+    #[DataProvider('invalidSlugProvider')]
     public function testProjectsInvalidSlugsAreRejected($slug): void
     {
         $table = new ProjectsTable([]);
@@ -136,8 +137,8 @@ class ValidationRulesTest extends TestCase
 
     /**
      * @param mixed $slug
-     * @dataProvider invalidSlugProviderPosts
      */
+    #[DataProvider('invalidSlugProviderPosts')]
     public function testPostsInvalidSlugsAreRejected($slug): void
     {
         $table = new PostsTable([]);
@@ -164,8 +165,8 @@ class ValidationRulesTest extends TestCase
 
     /**
      * @param string $status
-     * @dataProvider invalidStatusProviderPosts
      */
+    #[DataProvider('invalidStatusProviderPosts')]
     public function testPostsInvalidStatusIsRejected(string $status): void
     {
         $table = new PostsTable([]);
@@ -205,8 +206,8 @@ class ValidationRulesTest extends TestCase
 
     /**
      * @param string $status
-     * @dataProvider invalidStatusProviderProjects
      */
+    #[DataProvider('invalidStatusProviderProjects')]
     public function testProjectsInvalidStatusIsRejected(string $status): void
     {
         $table = new ProjectsTable([]);
@@ -249,8 +250,8 @@ class ValidationRulesTest extends TestCase
 
     /**
      * @param string $url
-     * @dataProvider invalidUrlProvider
      */
+    #[DataProvider('invalidUrlProvider')]
     public function testProjectsInvalidUrlsAreRejected(string $url): void
     {
         $table = new ProjectsTable([]);
@@ -278,8 +279,8 @@ class ValidationRulesTest extends TestCase
 
     /**
      * @param string $url
-     * @dataProvider validUrlProvider
      */
+    #[DataProvider('validUrlProvider')]
     public function testProjectsValidUrlsAreAccepted(string $url): void
     {
         $table = new ProjectsTable([]);

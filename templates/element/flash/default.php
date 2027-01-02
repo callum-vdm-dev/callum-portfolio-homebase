@@ -12,4 +12,4 @@ if (!isset($params['escape']) || $params['escape'] !== false) {
     $message = h($message);
 }
 ?>
-<div class="<?= h($class) ?>" role="alert" onclick="this.classList.add('hidden', 'd-none');"><?= $message ?></div>
+<div class="<?= h($class) ?>" role="alert" data-flash-dismiss="true"><?= $message ?></div>

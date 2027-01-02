@@ -6,12 +6,12 @@ namespace App\Controller;
 use Cake\Database\Expression\QueryExpression;
 use Cake\Event\EventInterface;
 use Cake\Http\Exception\NotFoundException;
-use Cake\ORM\TableRegistry;
 
 /**
  * Projects Controller
  *
  * @property \App\Model\Table\ProjectsTable $Projects
+ * @property \App\Controller\Component\ContentComponent $Content
  */
 class ProjectsController extends AppController
 {
@@ -23,6 +23,7 @@ class ProjectsController extends AppController
     public function initialize(): void
     {
         parent::initialize();
+        $this->loadComponent('Content');
         $this->viewBuilder()->setHelpers(['Project']);
     }
 
@@ -143,9 +144,7 @@ class ProjectsController extends AppController
      */
     public function publicList(): void
     {
-        $this->loadComponent('Content');
-
-        $contents = TableRegistry::getTableLocator()->get('Contents');
+        $contents = $this->fetchTable('Contents');
         $contentRaw = $contents->find()
             ->where(['slug' => 'projects'])->all();
         $projectsContent = $this->Content->prepareContents($contentRaw);
@@ -173,13 +172,14 @@ class ProjectsController extends AppController
      *
      * Shows one project’s detail page on the public site.
      *
-     * @param string|null $id Project id.
+     * @param string|null $slug Project slug.
      * @throws \Cake\Http\Exception\NotFoundException When record not found or not published.
      */
     public function publicView(?string $slug = null): void
     {
         $this->viewBuilder()->setLayout('public');
 
+        /** @var \App\Model\Entity\Project|null $project */
         $project = $this->Projects->find()
             ->contain([
                 'Users',

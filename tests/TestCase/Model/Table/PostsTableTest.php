@@ -57,7 +57,6 @@ class PostsTableTest extends TestCase
      * Test validationDefault method
      *
      * @return void
-     * @uses \App\Model\Table\PostsTable::validationDefault()
      */
     public function testValidationDefault(): void
     {
@@ -88,7 +87,6 @@ class PostsTableTest extends TestCase
      * Test buildRules method
      *
      * @return void
-     * @uses \App\Model\Table\PostsTable::buildRules()
      */
     public function testBuildRules(): void
     {

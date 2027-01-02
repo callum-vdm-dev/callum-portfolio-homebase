@@ -26,56 +26,6 @@ class AdminAuthorizationTest extends TestCase
         Cache::clear('default');
 
         $connection = ConnectionManager::get('test');
-        $connection->execute(<<<'SQL'
-            CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name VARCHAR(255) NOT NULL,
-                email VARCHAR(255) NOT NULL UNIQUE,
-                password VARCHAR(255) NOT NULL,
-                role VARCHAR(50) NOT NULL,
-                created DATETIME DEFAULT CURRENT_TIMESTAMP,
-                modified DATETIME DEFAULT CURRENT_TIMESTAMP
-            )
-            SQL);
-        $connection->execute(<<<'SQL'
-            CREATE TABLE IF NOT EXISTS contents (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                slug VARCHAR(255) NOT NULL,
-                title VARCHAR(255) NOT NULL,
-                content TEXT NULL,
-                modified DATETIME DEFAULT CURRENT_TIMESTAMP,
-                type VARCHAR(50) NOT NULL DEFAULT 'text'
-            )
-            SQL);
-        $connection->execute(<<<'SQL'
-            CREATE TABLE IF NOT EXISTS projects (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title VARCHAR(255) NOT NULL,
-                slug VARCHAR(255) NOT NULL UNIQUE,
-                overview TEXT NULL,
-                github_url VARCHAR(255) NULL,
-                live_url VARCHAR(255) NULL,
-                status VARCHAR(50) NOT NULL DEFAULT 'in_progress',
-                start_date DATE NULL,
-                created DATETIME DEFAULT CURRENT_TIMESTAMP,
-                modified DATETIME DEFAULT CURRENT_TIMESTAMP,
-                user_id INTEGER NULL
-            )
-            SQL);
-        $connection->execute(<<<'SQL'
-            CREATE TABLE IF NOT EXISTS posts (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title VARCHAR(255) NOT NULL,
-                slug VARCHAR(255) NOT NULL UNIQUE,
-                text TEXT NULL,
-                created DATETIME DEFAULT CURRENT_TIMESTAMP,
-                modified DATETIME DEFAULT CURRENT_TIMESTAMP,
-                status VARCHAR(50) NOT NULL DEFAULT 'draft',
-                project_id INTEGER NULL,
-                user_id INTEGER NOT NULL
-            )
-            SQL);
-
         $connection->execute('DELETE FROM posts');
         $connection->execute('DELETE FROM projects');
         $connection->execute('DELETE FROM contents');
@@ -172,6 +122,7 @@ class AdminAuthorizationTest extends TestCase
 
         $this->session(['Auth' => $viewer]);
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
         $this->post('/admin/users/edit/' . $viewer->id, [
             'name' => $viewer->name,
             'email' => $viewer->email,
@@ -195,6 +146,7 @@ class AdminAuthorizationTest extends TestCase
 
         $this->session(['Auth' => $viewer]);
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
         $this->post('/admin/posts/uploadImage');
 
         $this->assertResponseCode(403);
@@ -211,6 +163,7 @@ class AdminAuthorizationTest extends TestCase
 
         $this->session(['Auth' => $viewer]);
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
         $this->post('/logout');
 
         $this->assertRedirect();
@@ -243,6 +196,7 @@ class AdminAuthorizationTest extends TestCase
         $this->createUser('admin', 'admin-post@example.com');
 
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
         $this->post('/login', [
             'email' => 'viewer-post@example.com',
             'password' => 'secret-pass-123',
@@ -251,6 +205,7 @@ class AdminAuthorizationTest extends TestCase
 
         $this->session([]);
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
         $this->post('/login', [
             'email' => 'admin-post@example.com',
             'password' => 'secret-pass-123',
@@ -287,6 +242,7 @@ class AdminAuthorizationTest extends TestCase
 
         $this->session(['Auth' => $admin]);
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
         $this->post('/admin/users/add', [
             'name' => 'New Viewer',
             'email' => 'new-viewer@example.com',
@@ -301,6 +257,7 @@ class AdminAuthorizationTest extends TestCase
 
         $this->session(['Auth' => $admin]);
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
         $this->post('/admin/users/edit/' . $created->id, [
             'name' => 'Promoted Admin',
             'email' => 'new-viewer@example.com',

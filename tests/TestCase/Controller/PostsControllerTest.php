@@ -8,8 +8,6 @@ use Cake\TestSuite\TestCase;
 
 /**
  * App\Controller\PostsController Test Case
- *
- * @uses \App\Controller\PostsController
  */
 class PostsControllerTest extends TestCase
 {
@@ -30,7 +28,6 @@ class PostsControllerTest extends TestCase
      * Test index method
      *
      * @return void
-     * @uses \App\Controller\PostsController::index()
      */
     public function testIndex(): void
     {
@@ -41,7 +38,6 @@ class PostsControllerTest extends TestCase
      * Test view method
      *
      * @return void
-     * @uses \App\Controller\PostsController::view()
      */
     public function testView(): void
     {
@@ -52,7 +48,6 @@ class PostsControllerTest extends TestCase
      * Test add method
      *
      * @return void
-     * @uses \App\Controller\PostsController::add()
      */
     public function testAdd(): void
     {
@@ -63,7 +58,6 @@ class PostsControllerTest extends TestCase
      * Test edit method
      *
      * @return void
-     * @uses \App\Controller\PostsController::edit()
      */
     public function testEdit(): void
     {
@@ -74,7 +68,6 @@ class PostsControllerTest extends TestCase
      * Test delete method
      *
      * @return void
-     * @uses \App\Controller\PostsController::delete()
      */
     public function testDelete(): void
     {

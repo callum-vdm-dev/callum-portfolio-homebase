@@ -6,6 +6,7 @@ namespace App\Test\TestCase\Controller;
 use App\Model\Entity\User;
 use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\Cache\Cache;
+use Cake\Database\Driver\Sqlite;
 use Cake\Datasource\ConnectionManager;
 use Cake\ORM\TableRegistry;
 use Cake\TestSuite\IntegrationTestTrait;
@@ -13,9 +14,6 @@ use Cake\TestSuite\TestCase;
 
 /**
  * Integration tests for safe user deletion guards and password mass-assignment protection.
- *
- * @uses \App\Controller\UsersController
- * @uses \App\Model\Entity\User
  */
 class UsersDeleteAndPasswordTest extends TestCase
 {
@@ -33,55 +31,13 @@ class UsersDeleteAndPasswordTest extends TestCase
         Cache::clear('default');
 
         $connection = ConnectionManager::get('test');
-        $connection->execute('PRAGMA foreign_keys = ON');
-
-        $connection->execute(
-            'CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name VARCHAR(255) NOT NULL,
-                email VARCHAR(255) NOT NULL UNIQUE,
-                password VARCHAR(255) NOT NULL,
-                role VARCHAR(50) NOT NULL,
-                created DATETIME DEFAULT CURRENT_TIMESTAMP,
-                modified DATETIME DEFAULT CURRENT_TIMESTAMP
-            )',
-        );
-
-        $connection->execute(
-            'CREATE TABLE IF NOT EXISTS projects (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title VARCHAR(255) NOT NULL,
-                slug VARCHAR(255) NOT NULL UNIQUE,
-                overview TEXT DEFAULT NULL,
-                github_url VARCHAR(255) DEFAULT NULL,
-                live_url VARCHAR(255) DEFAULT NULL,
-                status VARCHAR(50) NOT NULL DEFAULT \'in_progress\',
-                start_date DATE DEFAULT NULL,
-                created DATETIME DEFAULT CURRENT_TIMESTAMP,
-                modified DATETIME DEFAULT CURRENT_TIMESTAMP,
-                user_id INTEGER DEFAULT NULL,
-                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE NO ACTION
-            )',
-        );
-
-        $connection->execute(
-            'CREATE TABLE IF NOT EXISTS posts (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title VARCHAR(255) NOT NULL,
-                slug VARCHAR(255) NOT NULL UNIQUE,
-                text TEXT DEFAULT NULL,
-                created DATETIME DEFAULT CURRENT_TIMESTAMP,
-                modified DATETIME DEFAULT CURRENT_TIMESTAMP,
-                status VARCHAR(50) NOT NULL DEFAULT \'draft\',
-                project_id INTEGER DEFAULT NULL,
-                user_id INTEGER NOT NULL,
-                FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE SET NULL,
-                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE NO ACTION
-            )',
-        );
+        if ($connection->getDriver() instanceof Sqlite) {
+            $connection->execute('PRAGMA foreign_keys = ON');
+        }
 
         $this->cleanTables();
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
     }
 
     /**

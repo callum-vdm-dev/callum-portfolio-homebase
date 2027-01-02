@@ -36,6 +36,7 @@ class AccessibilityTemplatesTest extends TestCase
     public function testScrollToTopElementAccessibility(): void
     {
         $content = (string)file_get_contents(ROOT . '/templates/element/scroll_to_top.php');
+        $siteJs = (string)file_get_contents(WWW_ROOT . 'js' . DS . 'public-facing' . DS . 'site.js');
 
         $this->assertStringContainsString(
             '<button type="button" id="scrollTopBtn" class="scroll-top-btn" aria-label="Scroll to top">',
@@ -43,9 +44,10 @@ class AccessibilityTemplatesTest extends TestCase
         );
         $this->assertStringContainsString('<i class="fa fa-arrow-up" aria-hidden="true"></i>', $content);
         $this->assertStringNotContainsString('javascript:void(0)', $content);
-        $this->assertStringContainsString('if (docHeight <= 0)', $content);
-        $this->assertStringContainsString("window.matchMedia('(prefers-reduced-motion: reduce)').matches", $content);
-        $this->assertStringContainsString('window.scrollTo(0, 0);', $content);
+        $this->assertStringNotContainsString('<script', $content);
+        $this->assertStringContainsString('if (docHeight <= 0)', $siteJs);
+        $this->assertStringContainsString("window.matchMedia('(prefers-reduced-motion: reduce)').matches", $siteJs);
+        $this->assertStringContainsString('window.scrollTo(0, 0);', $siteJs);
     }
 
     /**

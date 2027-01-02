@@ -23,4 +23,11 @@ window.addEventListener('DOMContentLoaded', event => {
         });
     }
 
+    document.addEventListener('click', event => {
+        const flashEl = event.target.closest('[data-flash-dismiss="true"]');
+        if (flashEl) {
+            flashEl.classList.add('hidden', 'd-none');
+        }
+    });
+
 });

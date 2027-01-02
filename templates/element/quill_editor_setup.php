@@ -57,84 +57,14 @@ $toolbarId = $editorId . '-toolbar';
 </div>
 
 <!-- Editor -->
-<div id="<?= $editorId ?>" style="height: 300px;"></div>
-<input type="hidden" id="<?= $fieldName ?>" name="<?= $fieldName ?>" value="<?= h($initialContent) ?>" />
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const quill = new Quill('#<?= $editorId ?>', {
-            theme: 'snow',
-            placeholder: 'Compose your post...',
-            modules: {
-                syntax: true,
-                toolbar: {
-                    container: '#<?= $toolbarId ?>',
-                    handlers: {
-                        image: function () {
-                            const input = document.createElement('input');
-                            input.setAttribute('type', 'file');
-                            input.setAttribute('accept', 'image/*');
-                            input.click();
-
-                            input.onchange = async () => {
-                                const file = input.files[0];
-                                if (file) {
-                                    const formData = new FormData();
-                                    formData.append('image', file);
-
-                                    try {
-                                        const csrfToken = document.querySelector('meta[name="csrfToken"]').getAttribute('content');
-                                        const res = await fetch('<?= $this->Url->build(["controller" => "Posts", "action" => "uploadImage"]) ?>', {
-                                            method: 'POST',
-                                            headers: {
-                                                'X-CSRF-Token': csrfToken
-                                            },
-                                            body: formData,
-                                        });
-
-                                        const data = await res.json();
-                                        if (data.url) {
-                                            const range = quill.getSelection(true);
-                                            quill.insertEmbed(range.index, 'image', data.url);
-                                        } else {
-                                            alert('Upload failed');
-                                        }
-                                    } catch (e) {
-                                        alert('Upload error');
-                                        console.error(e);
-                                    }
-                                }
-                            };
-                        }
-                    }
-                }
-            }
-        });
-
-        const hiddenInput = document.getElementById('<?= $fieldName ?>');
-        // Use Quill's API to set initial content
-        if (hiddenInput.value) {
-            quill.clipboard.dangerouslyPasteHTML(hiddenInput.value);
-        }
-
-        const getEditorHtml = function () {
-            if (typeof quill.getSemanticHTML === 'function') {
-                return quill.getSemanticHTML();
-            }
-
-            return quill.root.innerHTML;
-        };
-
-        // Always keep hidden input in sync with editor
-        quill.on('text-change', function () {
-            hiddenInput.value = getEditorHtml();
-        });
-
-        const form = hiddenInput.closest('form');
-        if (form) {
-            form.addEventListener('submit', function () {
-                hiddenInput.value = getEditorHtml();
-            });
-        }
-    });
-</script>
+<?php $this->Form->unlockField($fieldName); ?>
+<div
+    id="<?= h($editorId) ?>"
+    style="height: 300px;"
+    data-quill-editor="true"
+    data-toolbar-id="<?= h($toolbarId) ?>"
+    data-field-id="<?= h($fieldName) ?>"
+    data-upload-url="<?= h($this->Url->build(['controller' => 'Posts', 'action' => 'uploadImage'])) ?>"
+></div>
+<input type="hidden" id="<?= h($fieldName) ?>" name="<?= h($fieldName) ?>" value="<?= h($initialContent) ?>" />
+<?= $this->Html->script('admin/quill-setup.js', ['block' => true]) ?>

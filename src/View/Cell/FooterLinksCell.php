@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\View\Cell;
 
-use Cake\ORM\TableRegistry;
 use Cake\View\Cell;
 
 /**
@@ -15,7 +14,7 @@ class FooterLinksCell extends Cell
      * List of valid options that can be passed into this
      * cell's constructor.
      *
-     * @var array<string, mixed>
+     * @var list<string>
      */
     protected array $_validCellOptions = [];
 
@@ -33,9 +32,9 @@ class FooterLinksCell extends Cell
      *
      * @return void
      */
-    public function display()
+    public function display(): void
     {
-        $contentsTable = TableRegistry::getTableLocator()->get('Contents');
+        $contentsTable = $this->fetchTable('Contents');
 
         // Fetch contents by slug 'footer' or whatever you use
         $footerContentsRaw = $contentsTable->find()
@@ -44,6 +43,7 @@ class FooterLinksCell extends Cell
 
         //cant load component in cell.
         $footerContents = [];
+        /** @var \App\Model\Entity\Content $item */
         foreach ($footerContentsRaw as $item) {
             $footerContents[$item->title] = $item->content;
         }

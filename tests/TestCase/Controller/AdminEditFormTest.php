@@ -26,65 +26,23 @@ class AdminEditFormTest extends TestCase
 
         $connection = ConnectionManager::get('test');
 
-        $connection->execute(
-            'CREATE TABLE IF NOT EXISTS users ('
-            . 'id INTEGER PRIMARY KEY AUTOINCREMENT, '
-            . 'name VARCHAR(255) NOT NULL, '
-            . 'email VARCHAR(255) NOT NULL, '
-            . 'password VARCHAR(255) NOT NULL, '
-            . 'role VARCHAR(50) NOT NULL DEFAULT "admin", '
-            . 'created DATETIME NULL, '
-            . 'modified DATETIME NULL'
-            . ')',
-        );
-
-        $connection->execute(
-            'CREATE TABLE IF NOT EXISTS projects ('
-            . 'id INTEGER PRIMARY KEY AUTOINCREMENT, '
-            . 'title VARCHAR(255) NOT NULL, '
-            . 'slug VARCHAR(255) NOT NULL, '
-            . 'overview TEXT NULL, '
-            . 'github_url VARCHAR(255) NULL, '
-            . 'live_url VARCHAR(255) NULL, '
-            . 'status VARCHAR(50) NULL, '
-            . 'start_date DATE NULL, '
-            . 'user_id INTEGER NULL, '
-            . 'created DATETIME NULL, '
-            . 'modified DATETIME NULL'
-            . ')',
-        );
-
-        $connection->execute(
-            'CREATE TABLE IF NOT EXISTS posts ('
-            . 'id INTEGER PRIMARY KEY AUTOINCREMENT, '
-            . 'title VARCHAR(255) NOT NULL, '
-            . 'slug VARCHAR(255) NOT NULL, '
-            . 'text TEXT NULL, '
-            . 'status VARCHAR(50) NULL, '
-            . 'project_id INTEGER NULL, '
-            . 'user_id INTEGER NULL, '
-            . 'created DATETIME NULL, '
-            . 'modified DATETIME NULL'
-            . ')',
-        );
-
         $connection->execute('DELETE FROM posts');
         $connection->execute('DELETE FROM projects');
         $connection->execute('DELETE FROM users');
 
         $connection->execute(
             'INSERT INTO users (id, name, email, password, role, created, modified) '
-            . 'VALUES (1, "Admin User", "admin@example.com", "hashed-password", "admin", "2026-01-01 00:00:00", "2026-01-01 00:00:00")',
+            . "VALUES (1, 'Admin User', 'admin@example.com', 'hashed-password', 'admin', '2026-01-01 00:00:00', '2026-01-01 00:00:00')",
         );
 
         $connection->execute(
             'INSERT INTO projects (id, title, slug, overview, status, user_id, created, modified) '
-            . 'VALUES (1, "Test Project", "test-project", "<p>Overview</p>", "completed", 1, "2026-01-01 00:00:00", "2026-01-01 00:00:00")',
+            . "VALUES (1, 'Test Project', 'test-project', '<p>Overview</p>', 'completed', 1, '2026-01-01 00:00:00', '2026-01-01 00:00:00')",
         );
 
         $connection->execute(
             'INSERT INTO posts (id, title, slug, text, status, project_id, user_id, created, modified) '
-            . 'VALUES (1, "Test Post", "test-post", "<p>Body</p>", "published", 1, 1, "2026-01-01 00:00:00", "2026-01-01 00:00:00")',
+            . "VALUES (1, 'Test Post', 'test-post', '<p>Body</p>', 'published', 1, 1, '2026-01-01 00:00:00', '2026-01-01 00:00:00')",
         );
 
         $this->session([

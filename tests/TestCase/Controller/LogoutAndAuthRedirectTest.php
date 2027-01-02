@@ -16,7 +16,7 @@ class LogoutAndAuthRedirectTest extends TestCase
     use IntegrationTestTrait;
 
     /**
-     * Set up minimal users table for standalone SQLite test runs.
+     * Clean test tables before each test.
      *
      * @return void
      */
@@ -25,27 +25,21 @@ class LogoutAndAuthRedirectTest extends TestCase
         parent::setUp();
 
         $connection = ConnectionManager::get('test');
-        $connection->execute(
-            'CREATE TABLE IF NOT EXISTS users ('
-            . 'id INTEGER PRIMARY KEY AUTOINCREMENT, '
-            . 'name VARCHAR(255) NOT NULL, '
-            . 'email VARCHAR(255) NOT NULL UNIQUE, '
-            . 'password VARCHAR(255) NOT NULL, '
-            . 'role VARCHAR(50) NOT NULL DEFAULT \'admin\', '
-            . 'created DATETIME NULL, '
-            . 'modified DATETIME NULL'
-            . ')',
-        );
+        $connection->execute('DELETE FROM posts');
+        $connection->execute('DELETE FROM projects');
+        $connection->execute('DELETE FROM users');
     }
 
     /**
-     * Clean up users rows after each test.
+     * Clean up test rows after each test.
      *
      * @return void
      */
     protected function tearDown(): void
     {
         $connection = ConnectionManager::get('test');
+        $connection->execute('DELETE FROM posts');
+        $connection->execute('DELETE FROM projects');
         $connection->execute('DELETE FROM users');
 
         parent::tearDown();
@@ -99,6 +93,7 @@ class LogoutAndAuthRedirectTest extends TestCase
         $user = $this->createTestUser();
         $this->session(['Auth' => $user]);
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
 
         $this->post('/logout');
 

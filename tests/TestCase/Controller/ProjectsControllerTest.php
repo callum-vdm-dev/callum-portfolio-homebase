@@ -8,8 +8,6 @@ use Cake\TestSuite\TestCase;
 
 /**
  * App\Controller\ProjectsController Test Case
- *
- * @uses \App\Controller\ProjectsController
  */
 class ProjectsControllerTest extends TestCase
 {
@@ -30,7 +28,6 @@ class ProjectsControllerTest extends TestCase
      * Test index method
      *
      * @return void
-     * @uses \App\Controller\ProjectsController::index()
      */
     public function testIndex(): void
     {
@@ -41,7 +38,6 @@ class ProjectsControllerTest extends TestCase
      * Test view method
      *
      * @return void
-     * @uses \App\Controller\ProjectsController::view()
      */
     public function testView(): void
     {
@@ -52,7 +48,6 @@ class ProjectsControllerTest extends TestCase
      * Test add method
      *
      * @return void
-     * @uses \App\Controller\ProjectsController::add()
      */
     public function testAdd(): void
     {
@@ -63,7 +58,6 @@ class ProjectsControllerTest extends TestCase
      * Test edit method
      *
      * @return void
-     * @uses \App\Controller\ProjectsController::edit()
      */
     public function testEdit(): void
     {
@@ -74,7 +68,6 @@ class ProjectsControllerTest extends TestCase
      * Test delete method
      *
      * @return void
-     * @uses \App\Controller\ProjectsController::delete()
      */
     public function testDelete(): void
     {

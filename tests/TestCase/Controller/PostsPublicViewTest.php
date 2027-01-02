@@ -25,56 +25,6 @@ class PostsPublicViewTest extends TestCase
 
         $connection = ConnectionManager::get('test');
 
-        $connection->execute(
-            'CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                email VARCHAR(255) NOT NULL,
-                password VARCHAR(255) NOT NULL,
-                name VARCHAR(255) NOT NULL,
-                created DATETIME NULL,
-                modified DATETIME NULL
-            )',
-        );
-
-        $connection->execute(
-            'CREATE TABLE IF NOT EXISTS projects (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title VARCHAR(255) NOT NULL,
-                slug VARCHAR(255) NOT NULL,
-                description TEXT NULL,
-                text TEXT NULL,
-                status VARCHAR(50) NOT NULL DEFAULT "in_progress",
-                user_id INTEGER NOT NULL,
-                created DATETIME NULL,
-                modified DATETIME NULL
-            )',
-        );
-
-        $connection->execute(
-            'CREATE TABLE IF NOT EXISTS posts (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title VARCHAR(255) NOT NULL,
-                slug VARCHAR(255) NOT NULL,
-                text TEXT NULL,
-                status VARCHAR(50) NOT NULL DEFAULT "draft",
-                project_id INTEGER NULL,
-                user_id INTEGER NOT NULL,
-                created DATETIME NULL,
-                modified DATETIME NULL
-            )',
-        );
-
-        $connection->execute(
-            'CREATE TABLE IF NOT EXISTS contents (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                slug VARCHAR(255) NOT NULL,
-                key_name VARCHAR(255) NOT NULL,
-                value TEXT NULL,
-                created DATETIME NULL,
-                modified DATETIME NULL
-            )',
-        );
-
         $connection->execute('DELETE FROM posts');
         $connection->execute('DELETE FROM projects');
         $connection->execute('DELETE FROM users');

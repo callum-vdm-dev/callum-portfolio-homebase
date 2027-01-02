@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
 
@@ -40,20 +41,20 @@ class UsersController extends AppController
         // regardless of POST or GET, redirect if user is logged in
         if ($result && $result->isValid()) {
             $identity = $this->Authentication->getIdentity();
-            if ($identity !== null && $identity->get('role') !== 'admin') {
+            if ($identity !== null && ($identity['role'] ?? null) !== 'admin') {
                 return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
             }
 
             // redirect after logged in
             $target = $this->Authentication->getLoginRedirect();
-            $redirect = $this->isSafeLocalRedirect($target)
+            $redirect = is_string($target) && $this->isSafeLocalRedirect($target)
                 ? $target
                 : ['controller' => 'Users', 'action' => 'dashboard'];
 
             return $this->redirect($redirect);
         }
         // display error if user submitted and authentication failed
-        if ($this->request->is('post') && !$result->isValid()) {
+        if ($this->request->is('post') && (!$result || !$result->isValid())) {
             $this->Flash->error(__('Invalid username or password'));
         }
     }
@@ -229,6 +230,55 @@ class UsersController extends AppController
     }
 
     /**
+     * Change Password method for the currently authenticated admin user.
+     *
+     * @return \Cake\Http\Response|null|void Redirects on successful update, renders view otherwise.
+     */
+    public function changePassword()
+    {
+        $identity = $this->Authentication->getIdentity();
+        if ($identity === null) {
+            return $this->redirect('/login');
+        }
+
+        $user = $this->Users->get($identity->getIdentifier(), contain: []);
+
+        if ($this->request->is(['patch', 'post', 'put'])) {
+            $currentPassword = (string)$this->request->getData('current_password', '');
+            $newPassword = (string)$this->request->getData('new_password', '');
+            $confirmPassword = (string)$this->request->getData('confirm_password', '');
+
+            $hasher = new DefaultPasswordHasher();
+            if ($currentPassword === '' || !$hasher->check($currentPassword, $user->password)) {
+                $this->Flash->error(__('Current password is incorrect.'));
+            } elseif ($newPassword !== $confirmPassword) {
+                $this->Flash->error(__('New password and confirmation do not match.'));
+            } elseif ($newPassword === $currentPassword) {
+                $this->Flash->error(__('New password must be different from your current password.'));
+            } else {
+                $user = $this->Users->patchEntity(
+                    $user,
+                    ['password' => $newPassword],
+                    ['accessibleFields' => ['password' => true]],
+                );
+                if ($this->Users->save($user)) {
+                    $this->request->getSession()->renew();
+                    $this->Authentication->setIdentity($user);
+                    $this->Flash->success(__('Your password has been updated.'));
+
+                    return $this->redirect(['action' => 'dashboard']);
+                }
+                $this->Flash->error(
+                    __('Your password could not be updated. Password must be at least 12 characters long.'),
+                );
+            }
+        }
+
+        $this->viewBuilder()->setLayout('admin');
+        $this->set(compact('user'));
+    }
+
+    /**
      * Dashboard method
      *
      * @return void
@@ -247,7 +297,7 @@ class UsersController extends AppController
     protected function getRolePatchOptions(): array
     {
         $identity = $this->Authentication->getIdentity();
-        if ($identity !== null && $identity->get('role') === 'admin') {
+        if ($identity !== null && ($identity['role'] ?? null) === 'admin') {
             return ['accessibleFields' => ['role' => true]];
         }
 

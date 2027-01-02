@@ -61,7 +61,7 @@ class EntityAccessibleAndValidationTest extends TestCase
     public function testPostEntityIgnoresGuardedFieldsOnMassAssignment(): void
     {
         $post = new Post();
-        $post->set([
+        $post->patch([
             'id' => 99,
             'title' => 'Hello',
             'slug' => 'hello',
@@ -94,7 +94,7 @@ class EntityAccessibleAndValidationTest extends TestCase
     public function testProjectEntityIgnoresGuardedFieldsOnMassAssignment(): void
     {
         $project = new Project();
-        $project->set([
+        $project->patch([
             'id' => 99,
             'title' => 'Portfolio',
             'slug' => 'portfolio',
@@ -131,7 +131,7 @@ class EntityAccessibleAndValidationTest extends TestCase
     public function testContentEntityIgnoresGuardedFieldsOnMassAssignment(): void
     {
         $content = new Content();
-        $content->set([
+        $content->patch([
             'id' => 42,
             'slug' => 'about',
             'title' => 'About Me',
@@ -153,7 +153,7 @@ class EntityAccessibleAndValidationTest extends TestCase
     public function testUserEntityIgnoresGuardedFieldsOnMassAssignment(): void
     {
         $user = new User();
-        $user->set([
+        $user->patch([
             'id' => 7,
             'name' => 'Jane Doe',
             'email' => 'jane@example.com',

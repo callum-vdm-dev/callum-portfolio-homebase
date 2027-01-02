@@ -25,48 +25,6 @@ class AdminViewNestedContainTest extends TestCase
 
         $connection = ConnectionManager::get('test');
 
-        $connection->execute(
-            'CREATE TABLE IF NOT EXISTS users (' .
-            'id INTEGER PRIMARY KEY AUTOINCREMENT, ' .
-            'name VARCHAR(255) NOT NULL, ' .
-            'email VARCHAR(255) NOT NULL, ' .
-            'password VARCHAR(255) NOT NULL, ' .
-            'role VARCHAR(50) NOT NULL, ' .
-            'created DATETIME DEFAULT NULL, ' .
-            'modified DATETIME DEFAULT NULL' .
-            ')',
-        );
-
-        $connection->execute(
-            'CREATE TABLE IF NOT EXISTS projects (' .
-            'id INTEGER PRIMARY KEY AUTOINCREMENT, ' .
-            'user_id INTEGER DEFAULT NULL, ' .
-            'title VARCHAR(255) NOT NULL, ' .
-            'slug VARCHAR(255) NOT NULL, ' .
-            'overview TEXT DEFAULT NULL, ' .
-            'status VARCHAR(50) NOT NULL, ' .
-            'github_url VARCHAR(255) DEFAULT NULL, ' .
-            'live_url VARCHAR(255) DEFAULT NULL, ' .
-            'start_date DATE DEFAULT NULL, ' .
-            'created DATETIME DEFAULT NULL, ' .
-            'modified DATETIME DEFAULT NULL' .
-            ')',
-        );
-
-        $connection->execute(
-            'CREATE TABLE IF NOT EXISTS posts (' .
-            'id INTEGER PRIMARY KEY AUTOINCREMENT, ' .
-            'user_id INTEGER DEFAULT NULL, ' .
-            'project_id INTEGER DEFAULT NULL, ' .
-            'title VARCHAR(255) NOT NULL, ' .
-            'slug VARCHAR(255) NOT NULL, ' .
-            'text TEXT DEFAULT NULL, ' .
-            'status VARCHAR(50) NOT NULL, ' .
-            'created DATETIME DEFAULT NULL, ' .
-            'modified DATETIME DEFAULT NULL' .
-            ')',
-        );
-
         $connection->execute('DELETE FROM posts');
         $connection->execute('DELETE FROM projects');
         $connection->execute('DELETE FROM users');

@@ -57,7 +57,6 @@ class ProjectsTableTest extends TestCase
      * Test validationDefault method
      *
      * @return void
-     * @uses \App\Model\Table\ProjectsTable::validationDefault()
      */
     public function testValidationDefault(): void
     {
@@ -89,7 +88,6 @@ class ProjectsTableTest extends TestCase
      * Test buildRules method
      *
      * @return void
-     * @uses \App\Model\Table\ProjectsTable::buildRules()
      */
     public function testBuildRules(): void
     {

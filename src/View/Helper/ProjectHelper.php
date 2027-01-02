@@ -6,6 +6,11 @@ namespace App\View\Helper;
 use Cake\Utility\Text;
 use Cake\View\Helper;
 
+/**
+ * Project view helper for extracting card summaries and teasers.
+ *
+ * @extends \Cake\View\Helper<\App\View\AppView>
+ */
 class ProjectHelper extends Helper
 {
     /**
@@ -23,7 +28,7 @@ class ProjectHelper extends Helper
         $parts = preg_split('#<h[12][^>]*>.*?</h[12]>#is', $html);
 
         // If there's content after the heading, use it.
-        if (count($parts) > 1) {
+        if (is_array($parts) && count($parts) > 1) {
             $summary = trim(strip_tags($parts[1]));
         } else {
             //If no heading is found, fallback to the full text.
@@ -43,7 +48,7 @@ class ProjectHelper extends Helper
      * and then splits it into two distinct lines of 50 characters each.
      *
      * @param string|null $html The HTML content from which to extract the teaser.
-     * @return array An array with two elements: line1 and line2 (can be empty if not enough content).
+     * @return array{0: string, 1: string} An array with two elements: line1 and line2 (can be empty if not enough content).
      */
     public function extractTwoLineTeaser(?string $html = null): array
     {
@@ -52,10 +57,10 @@ class ProjectHelper extends Helper
         $parts = preg_split('#<h[12][^>]*>.*?</h[12]>#is', $html);
 
         // Get content after heading, or fallback
-        $clean = count($parts) > 1 ? trim(strip_tags($parts[1])) : trim(strip_tags($html));
+        $clean = is_array($parts) && count($parts) > 1 ? trim(strip_tags($parts[1])) : trim(strip_tags($html));
 
         // Remove any remaining whitespace artifacts
-        $clean = preg_replace('/\s+/', ' ', $clean);
+        $clean = preg_replace('/\s+/', ' ', $clean) ?? $clean;
 
         // Grab the first 100 characters
         $teaser = Text::truncate($clean, 120, ['ellipsis' => '', 'exact' => false]);

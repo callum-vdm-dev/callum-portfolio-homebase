@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 use Cake\Chronos\Chronos;
 use Cake\Core\Configure;
+use Cake\Database\Driver\Mysql;
 use Cake\Datasource\ConnectionManager;
 use Cake\TestSuite\ConnectionHelper;
 use Cake\TestSuite\Fixture\SchemaLoader;
@@ -61,5 +62,9 @@ session_id('cli');
 // Otherwise, table objects inside migrations would use the default datasource
 ConnectionHelper::addTestAliases();
 
-// Load test database schema from tests/schema.sql.
-(new SchemaLoader())->loadSqlFiles(ROOT . DS . 'tests' . DS . 'schema.sql', 'test');
+// Load driver-appropriate test database schema (MariaDB/MySQL or SQLite).
+$testConnection = ConnectionManager::get('test');
+$schemaFile = $testConnection->getDriver() instanceof Mysql
+    ? ROOT . DS . 'tests' . DS . 'schema.mysql.sql'
+    : ROOT . DS . 'tests' . DS . 'schema.sql';
+(new SchemaLoader())->loadSqlFiles($schemaFile, 'test');

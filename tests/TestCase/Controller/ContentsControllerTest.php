@@ -44,19 +44,10 @@ class ContentsControllerTest extends TestCase
         parent::setUp();
 
         $connection = ConnectionManager::get('test');
-        $connection->execute(
-            'CREATE TABLE IF NOT EXISTS contents (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                slug VARCHAR(255) NOT NULL,
-                title VARCHAR(255) NOT NULL,
-                content TEXT DEFAULT NULL,
-                modified DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                type VARCHAR(50) NOT NULL DEFAULT \'text\'
-            )',
-        );
         $connection->execute('DELETE FROM contents');
 
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
         $this->session([
             'Auth' => [
                 'id' => 1,
