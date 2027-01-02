@@ -124,7 +124,7 @@ class UsersController extends AppController
      */
     public function view(?string $id = null)
     {
-        $user = $this->Users->get($id, contain: ['Posts', 'Projects']);
+        $user = $this->Users->get($id, contain: ['Posts' => ['Projects'], 'Projects']);
         $this->viewBuilder()->setLayout('admin');
         $this->set(compact('user'));
     }
@@ -231,9 +231,9 @@ class UsersController extends AppController
     /**
      * Dashboard method
      *
-     * @return \Cake\Http\Response|null|void Renders view
+     * @return void
      */
-    public function dashboard()
+    public function dashboard(): void
     {
         $this->set('authUser', $this->request->getAttribute('identity'));
         $this->viewBuilder()->setLayout('admin');
