@@ -301,7 +301,7 @@ class ContentsControllerTest extends TestCase
     private function insertContentRow(string $slug, string $title, ?string $content, string $type): int
     {
         $connection = ConnectionManager::get('test');
-        $connection->insert('contents', [
+        $statement = $connection->insert('contents', [
             'slug' => $slug,
             'title' => $title,
             'content' => $content,
@@ -309,9 +309,7 @@ class ContentsControllerTest extends TestCase
             'type' => $type,
         ]);
 
-        $row = $connection->execute('SELECT last_insert_rowid() AS id')->fetch('assoc');
-
-        return (int)$row['id'];
+        return (int)$statement->lastInsertId('contents');
     }
 
     /**
