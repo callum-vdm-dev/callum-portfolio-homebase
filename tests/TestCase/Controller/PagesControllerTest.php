@@ -47,7 +47,7 @@ class PagesControllerTest extends TestCase
         Configure::write('debug', true);
         $this->get('/pages/home');
         $this->assertResponseOk();
-        $this->assertResponseContains('<html>');
+        $this->assertResponseContains('<html lang="en">');
         $this->assertResponseContains('Welcome to My Portfolio');
         $this->assertResponseContains('Featured Projects');
         $this->assertResponseContains('https://github.com/example');
