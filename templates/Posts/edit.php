@@ -72,7 +72,11 @@
                 <?= $this->Form->postLink(
                     __('Delete'),
                     ['action' => 'delete', $post->id],
-                    ['confirm' => __('Are you sure you want to delete this post?'), 'class' => 'btn btn-danger']
+                    [
+                        'confirm' => __('Are you sure you want to delete this post?'),
+                        'class' => 'btn btn-danger',
+                        'block' => true,
+                    ]
                 ) ?>
                 <?= $this->Html->link('Cancel', ['action' => 'index'], ['class' => 'btn btn-secondary']) ?>
             </div>

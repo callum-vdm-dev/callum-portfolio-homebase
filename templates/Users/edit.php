@@ -48,7 +48,8 @@
                         ['action' => 'delete', $user->id],
                         [
                             'confirm' => __('Are you sure you want to delete # {0}?', $user->id),
-                            'class' => 'btn btn-danger ms-2'
+                            'class' => 'btn btn-danger ms-2',
+                            'block' => true,
                         ]
                     ) ?>
                 </div>
