@@ -152,6 +152,7 @@ class ProjectsController extends AppController
 
         $this->viewBuilder()->setLayout('public');
         $this->set(compact('projects'));
+        $this->set('pageTitle', 'Projects');
     }
 
     /**
@@ -176,5 +177,6 @@ class ProjectsController extends AppController
         }
 
         $this->set(compact('project'));
+        $this->set('pageTitle', $project->title);
     }
 }
