@@ -61,7 +61,7 @@ $this->assign('title', 'Projects');
                       </span>
                 </div>
                             <p class="card-text mt-auto">
-                                <?= h($this->Project->extractSummaryAfterHeading($project->overview), 150) ?>
+                                <?= h($this->Project->extractSummaryAfterHeading($project->overview ?? null, 150)) ?>
                             </p>
                         </div>
                         <div class="card-footer bg-transparent border-top-0">

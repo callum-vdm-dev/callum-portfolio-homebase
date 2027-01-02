@@ -35,8 +35,9 @@ $this->assign('title', 'Blog');
                                 <span><i class="fa fa-user me-2"></i><?= ' ' . h($post->user->name ?? '-') ?></span>
                             </div>
 
+                            <?php $excerpt = trim(strip_tags((string) ($post->text ?? ''))); ?>
                             <p class="card-text">
-                                <?= h($this->Text->truncate(strip_tags($post->content), 200)) ?>
+                                <?= h($excerpt === '' ? 'No excerpt available.' : $this->Text->truncate($excerpt, 200, ['exact' => false, 'ellipsis' => '...'])) ?>
                             </p>
                         </div>
                     </div>
