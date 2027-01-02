@@ -67,6 +67,19 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        if (typeof hljs !== 'undefined') {
+            hljs.highlightAll();
+            document.querySelectorAll('.content-dark .ql-code-block').forEach(function (el) {
+                if (!el.classList.contains('hljs')) {
+                    hljs.highlightElement(el);
+                }
+            });
+        }
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
         const contactLink = document.querySelector('.scroll-to-contact');
 
         if (contactLink) {
