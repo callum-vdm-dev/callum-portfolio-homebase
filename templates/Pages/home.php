@@ -33,7 +33,7 @@ $this->setLayout('public');
                 <p><?= $homepageContents['about_text']??'This is where I will tell my story.' ?></p>
             </div>
             <div class="col-6 col-12-medium imp-medium">
-                <span class="image fit"><img src="images/about_me_picture.jpg" alt="" /></span>
+                <span class="image fit"><img src="<?= $this->Url->build('/images/' . rawurlencode(basename($homepageContents['about_image'] ?? 'about_me_picture.jpg') ?: 'about_me_picture.jpg')) ?>" alt="About me portrait" /></span>
             </div>
         </div>
     </div>
@@ -53,7 +53,7 @@ $this->setLayout('public');
             <div class="col-md-6 col-12 mb-4">
                 <div class="card project-card">
                     <span class="image fit">
-                        <img src="images/project-1.jpg" alt="Project 1" />
+                        <img src="<?= $this->Url->build('/images/' . rawurlencode(basename($homepageContents['project_1_image'] ?? 'project-1.jpg') ?: 'project-1.jpg')) ?>" alt="Project 1" />
                     </span>
                     <h3><?= $homepageContents['projects_1_title'] ?? 'First Project' ?></h3>
                     <p><?= $homepageContents['projects_1_text'] ?? 'Text about my first project' ?></p>
@@ -68,7 +68,7 @@ $this->setLayout('public');
             <div class="col-md-6 col-12 mb-4">
                 <div class="card project-card">
                     <span class="image fit">
-                        <img src="images/project-2.jpg" alt="Project 2" />
+                        <img src="<?= $this->Url->build('/images/' . rawurlencode(basename($homepageContents['project_2_image'] ?? 'project-2.jpg') ?: 'project-2.jpg')) ?>" alt="Project 2" />
                     </span>
                     <h3><?= $homepageContents['projects_2_title'] ?? 'Second Project' ?></h3>
                     <p><?= $homepageContents['projects_2_text'] ?? 'Text about my second project' ?></p>
@@ -159,7 +159,7 @@ $this->setLayout('public');
         </p>
         <ul class="actions special">
             <li>
-                <a href="<?= $this->Url->build('/documents/resume.pdf') ?>"
+                <a href="<?= $this->Url->build('/documents/' . rawurlencode(basename($homepageContents['resume_file'] ?? 'resume.pdf') ?: 'resume.pdf')) ?>"
                    class="button wide primary"
                    target="_blank"
                    rel="noopener noreferrer">
