@@ -425,6 +425,17 @@ return [
      */
     'Session' => [
         'defaults' => 'php',
+        'timeout' => 60,
+        'ini' => [
+            'session.cookie_httponly' => true,
+            'session.cookie_samesite' => 'Lax',
+            'session.cookie_secure' => filter_var(
+                env('SESSION_COOKIE_SECURE', !filter_var(env('DEBUG', false), FILTER_VALIDATE_BOOLEAN)),
+                FILTER_VALIDATE_BOOLEAN
+            ),
+            'session.use_strict_mode' => true,
+            'session.gc_maxlifetime' => 7200,
+        ],
     ],
 
     /**
