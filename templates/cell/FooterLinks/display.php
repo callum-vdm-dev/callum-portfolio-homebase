@@ -40,5 +40,5 @@ $copyright = trim(strip_tags((string)($footerContents['copyright'] ?? '')));
     <?php if ($copyright !== ''): ?>
         <li>&copy; <?= h($copyright) ?></li>
     <?php endif; ?>
-    <li>Design: <a href="http://html5up.net">HTML5 UP</a></li>
+    <li>Design: <a href="https://html5up.net" target="_blank" rel="noopener noreferrer">HTML5 UP</a></li>
 </ul>

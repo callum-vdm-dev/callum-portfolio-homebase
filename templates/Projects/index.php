@@ -33,10 +33,10 @@
                         <td><?= h($project->title) ?></td>
                         <td><?= h($project->slug) ?></td>
                         <td>
-                            <?= $project->github_url ? $this->Html->link('GitHub', $project->github_url, ['target' => '_blank']) : '-' ?>
+                            <?= $project->github_url ? $this->Html->link('GitHub', $project->github_url, ['target' => '_blank', 'rel' => 'noopener noreferrer']) : '-' ?>
                         </td>
                         <td>
-                            <?= $project->live_url ? $this->Html->link('Live Site', $project->live_url, ['target' => '_blank']) : '-' ?>
+                            <?= $project->live_url ? $this->Html->link('Live Site', $project->live_url, ['target' => '_blank', 'rel' => 'noopener noreferrer']) : '-' ?>
                         </td>
                         <td><span class="badge bg-secondary text-capitalize"><?= h($project->status) ?></span></td>
                         <td><?= h($project->start_date) ?></td>
