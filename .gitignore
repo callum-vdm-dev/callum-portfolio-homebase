@@ -1,6 +1,7 @@
 # Project specific files #
 ##########################
 /webroot/uploads/*
+!/webroot/uploads/.htaccess
 
 # CakePHP specific files #
 ##########################

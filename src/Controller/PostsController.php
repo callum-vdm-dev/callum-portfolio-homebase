@@ -3,8 +3,13 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Service\UploadValidator;
+use Cake\Event\EventInterface;
+use Cake\Http\Exception\BadRequestException;
 use Cake\Http\Exception\NotFoundException;
+use Cake\Http\Response;
 use Cake\ORM\TableRegistry;
+use InvalidArgumentException;
 
 /**
  * Posts Controller
@@ -13,12 +18,23 @@ use Cake\ORM\TableRegistry;
  */
 class PostsController extends AppController
 {
+    /**
+     * Initialize hook method.
+     *
+     * @return void
+     */
     public function initialize(): void
     {
         parent::initialize();
     }
 
-    public function beforeFilter(\Cake\Event\EventInterface $event)
+    /**
+     * BeforeFilter callback.
+     *
+     * @param \Cake\Event\EventInterface<\Cake\Controller\Controller> $event Event instance.
+     * @return \Cake\Http\Response|null|void
+     */
+    public function beforeFilter(EventInterface $event)
     {
         parent::beforeFilter($event);
 
@@ -49,7 +65,7 @@ class PostsController extends AppController
      * @return \Cake\Http\Response|null|void Renders view
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function view($id = null)
+    public function view(?string $id = null)
     {
         $post = $this->Posts->get($id, contain: ['Projects', 'Users']);
         $this->viewBuilder()->setLayout('admin');
@@ -86,7 +102,7 @@ class PostsController extends AppController
      * @return \Cake\Http\Response|null|void Redirects on successful edit, renders view otherwise.
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function edit($id = null)
+    public function edit(?string $id = null)
     {
         $post = $this->Posts->get($id, contain: []);
         if ($this->request->is(['patch', 'post', 'put'])) {
@@ -111,7 +127,7 @@ class PostsController extends AppController
      * @return \Cake\Http\Response|null Redirects to index.
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function delete($id = null)
+    public function delete(?string $id = null)
     {
         $this->request->allowMethod(['post', 'delete']);
         $post = $this->Posts->get($id);
@@ -124,6 +140,11 @@ class PostsController extends AppController
         return $this->redirect(['action' => 'index']);
     }
 
+    /**
+     * Public blog listing action.
+     *
+     * @return void
+     */
     public function publicList(): void
     {
         $this->loadComponent('Content');
@@ -140,7 +161,7 @@ class PostsController extends AppController
             ->order(['Posts.created' => 'DESC']);
 
         $posts = $this->paginate($query, [
-            'limit'    => 6,
+            'limit' => 6,
             'maxLimit' => 12,
         ]);
 
@@ -149,6 +170,13 @@ class PostsController extends AppController
         $this->set('pageTitle', 'Blog');
     }
 
+    /**
+     * Public blog post view action.
+     *
+     * @param string $slug Post slug.
+     * @return void
+     * @throws \Cake\Http\Exception\NotFoundException When post is not found or unpublished.
+     */
     public function publicView(string $slug): void
     {
         $this->viewBuilder()->setLayout('public');
@@ -166,38 +194,42 @@ class PostsController extends AppController
         $this->set('pageTitle', $post->title);
     }
 
-    public function uploadImage()
+    /**
+     * Handle image uploads from the post rich-text editor.
+     *
+     * @return \Cake\Http\Response JSON response containing the uploaded image URL.
+     * @throws \Cake\Http\Exception\BadRequestException When the uploaded image is missing or invalid.
+     */
+    public function uploadImage(): Response
     {
         $this->request->allowMethod(['post']);
         $image = $this->request->getData('image');
 
-        if (!$image || $image->getError() !== UPLOAD_ERR_OK) {
-            throw new \Cake\Http\Exception\BadRequestException('Invalid image upload.');
+        $validator = new UploadValidator();
+        try {
+            $extension = $validator->validatePostImage($image);
+        } catch (InvalidArgumentException $e) {
+            throw new BadRequestException($e->getMessage());
         }
 
         $uploadPath = WWW_ROOT . 'uploads' . DS;
-        if (!file_exists($uploadPath)) {
+        if (!is_dir($uploadPath)) {
             mkdir($uploadPath, 0755, true);
         }
 
-        $filename = uniqid() . '-' . preg_replace('/[^a-z0-9\.\-_]/i', '', $image->getClientFilename());
+        $filename = $validator->generateSafeFilename($extension);
         $fullPath = $uploadPath . $filename;
 
+        /** @var \Psr\Http\Message\UploadedFileInterface $image */
         $image->moveTo($fullPath);
 
-        // Build your image URL manually. Adjust if your webroot configuration differs.
         $imageUrl = $this->getRequest()->getAttribute('webroot') . 'uploads/' . $filename;
-
-        // Create the response data.
         $responseData = ['url' => $imageUrl];
 
-        // Manually set the response to return JSON.
         $this->response = $this->response
             ->withType('application/json')
-            ->withStringBody(json_encode($responseData));
+            ->withStringBody(json_encode($responseData, JSON_THROW_ON_ERROR));
 
         return $this->response;
     }
-
-
 }
