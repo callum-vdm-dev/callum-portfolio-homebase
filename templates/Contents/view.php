@@ -3,6 +3,8 @@
  * @var \App\View\AppView       $this
  * @var \App\Model\Entity\Content $content
  */
+
+use App\Utility\HtmlSanitizer;
 ?>
 <div class="container-fluid px-4">
     <h1 class="mt-4"><?= h($content->title) ?></h1>
@@ -66,9 +68,14 @@
                     <p class="text-muted fst-italic">No file uploaded yet.</p>
                 <?php endif; ?>
 
+            <?php elseif ($content->type === 'text'): ?>
+                <blockquote class="blockquote p-3 bg-light border rounded">
+                    <?= HtmlSanitizer::sanitizeHtml($content->content) ?>
+                </blockquote>
+
             <?php else: ?>
                 <blockquote class="blockquote p-3 bg-light border rounded">
-                    <?= $content->content ?>
+                    <?= h($content->content) ?>
                 </blockquote>
             <?php endif; ?>
         </div>

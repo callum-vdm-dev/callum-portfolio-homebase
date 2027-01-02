@@ -3,6 +3,10 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use App\Utility\HtmlSanitizer;
+use ArrayObject;
+use Cake\Datasource\EntityInterface;
+use Cake\Event\EventInterface;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -65,12 +69,8 @@ class ProjectsTable extends Table
             if ($value === null || $value === '') {
                 return true;
             }
-            if (!is_string($value) || !filter_var($value, FILTER_VALIDATE_URL)) {
-                return false;
-            }
-            $scheme = parse_url($value, PHP_URL_SCHEME);
 
-            return $scheme === 'http' || $scheme === 'https';
+            return is_string($value) && HtmlSanitizer::isValidHttpUrl($value);
         };
 
         $validator
@@ -141,5 +141,22 @@ class ProjectsTable extends Table
         $rules->add($rules->existsIn(['user_id'], 'Users'), ['errorField' => 'user_id']);
 
         return $rules;
+    }
+
+    /**
+     * Sanitize rich-text HTML in the project overview before saving.
+     *
+     * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event The beforeSave event.
+     * @param \Cake\Datasource\EntityInterface $entity The entity being saved.
+     * @param \ArrayObject<string, mixed> $options Save options.
+     * @return void
+     */
+    public function beforeSave(EventInterface $event, EntityInterface $entity, ArrayObject $options): void
+    {
+        $overview = $entity->get('overview');
+
+        if (is_string($overview)) {
+            $entity->set('overview', HtmlSanitizer::sanitizeHtml($overview));
+        }
     }
 }

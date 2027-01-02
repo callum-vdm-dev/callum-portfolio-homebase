@@ -3,7 +3,12 @@
  * @var \App\View\AppView          $this
  * @var \App\Model\Entity\Project  $project
  */
+
+use App\Utility\HtmlSanitizer;
+
 $this->assign('title', $project->title);
+$liveUrl = HtmlSanitizer::sanitizeUrl($project->live_url);
+$githubUrl = HtmlSanitizer::sanitizeUrl($project->github_url);
 ?>
 <section id="project" class="main style1 fade-up pt-6 pb-5">
     <div class="container">
@@ -30,16 +35,16 @@ $this->assign('title', $project->title);
         <!-- CTA Buttons -->
         <div class="text-center mb-4">
             <ul class="list-inline">
-                <?php if ($project->live_url): ?>
+                <?php if ($liveUrl !== ''): ?>
                     <li class="list-inline-item">
-                        <a href="<?= h($project->live_url) ?>" target="_blank" class="btn btn-primary btn-lg">
+                        <a href="<?= h($liveUrl) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
                             Live Demo
                         </a>
                     </li>
                 <?php endif ?>
-                <?php if ($project->github_url): ?>
+                <?php if ($githubUrl !== ''): ?>
                     <li class="list-inline-item">
-                        <a href="<?= h($project->github_url) ?>" target="_blank" class="btn btn-outline-secondary btn-lg">
+                        <a href="<?= h($githubUrl) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-lg">
                             GitHub
                         </a>
                     </li>
@@ -75,7 +80,7 @@ $this->assign('title', $project->title);
 
         <!-- Content -->
             <div class="content-dark">
-                <?= $project->overview ?>
+                <?= HtmlSanitizer::sanitizeHtml($project->overview) ?>
             </div>
 
         <!-- Back Button -->

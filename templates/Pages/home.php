@@ -1,8 +1,11 @@
 <?php
 /**
- * @var homepageContents content from the db to inject into the page.
+ * @var array<string, mixed> $homepageContents Content from the DB to inject into the page.
  */
-$this->setLayout('public')
+
+use App\Utility\HtmlSanitizer;
+
+$this->setLayout('public');
 ?>
 <!-- Header -->
 <section id="header">
@@ -164,7 +167,7 @@ $this->setLayout('public')
                 </a>
             </li>
             <li>
-                <a href="<?= $homepageContents['custom_button_link'] ?? '' ?>"
+                <a href="<?= h(HtmlSanitizer::sanitizeUrl($homepageContents['custom_button_link'] ?? '')) ?>"
                    class="button wide"
                    target="_blank"
                    rel="noopener noreferrer">
