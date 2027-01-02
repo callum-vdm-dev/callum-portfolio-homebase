@@ -65,7 +65,7 @@ class ProjectsController extends AppController
      */
     public function view(?string $id = null)
     {
-        $project = $this->Projects->get($id, contain: ['Users', 'Posts']);
+        $project = $this->Projects->get($id, contain: ['Users', 'Posts' => ['Users']]);
         $this->viewBuilder()->setLayout('admin');
         $this->set(compact('project'));
     }
