@@ -34,7 +34,7 @@ class User extends Entity
     protected array $_accessible = [
         'name' => true,
         'email' => true,
-        'password' => true,
+        'password' => false,
         'role' => false,
         'created' => true,
         'modified' => true,
@@ -43,9 +43,9 @@ class User extends Entity
     ];
 
     /**
-     * Needed to ensure all passwords are hashed and not store in plain text
+     * Hash passwords before storing them.
      *
-     * @param string $password Plain-text password.
+     * @param string $password Plaintext password.
      * @return string|null
      */
     protected function _setPassword(string $password): ?string

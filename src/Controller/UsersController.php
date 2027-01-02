@@ -138,10 +138,12 @@ class UsersController extends AppController
     {
         $user = $this->Users->newEmptyEntity();
         if ($this->request->is('post')) {
+            $patchOptions = $this->getRolePatchOptions();
+            $patchOptions['accessibleFields']['password'] = true;
             $user = $this->Users->patchEntity(
                 $user,
                 $this->request->getData(),
-                $this->getRolePatchOptions(),
+                $patchOptions,
             );
             if ($this->Users->save($user)) {
                 $this->Flash->success(__('The user has been saved.'));
@@ -192,6 +194,31 @@ class UsersController extends AppController
     {
         $this->request->allowMethod(['post', 'delete']);
         $user = $this->Users->get($id);
+
+        $identity = $this->Authentication->getIdentity();
+        if ($identity !== null && (int)$user->id === (int)$identity->getIdentifier()) {
+            $this->Flash->error(__('You cannot delete your own account.'));
+
+            return $this->redirect(['action' => 'index']);
+        }
+
+        if ($user->role === 'admin' && $this->Users->find()->where(['role' => 'admin'])->count() <= 1) {
+            $this->Flash->error(__('You cannot delete the last remaining admin account.'));
+
+            return $this->redirect(['action' => 'index']);
+        }
+
+        if (
+            $this->Users->Posts->exists(['user_id' => $user->id]) ||
+            $this->Users->Projects->exists(['user_id' => $user->id])
+        ) {
+            $this->Flash->error(
+                __('Cannot delete a user who owns existing posts or projects. Reassign or delete their content first.'),
+            );
+
+            return $this->redirect(['action' => 'index']);
+        }
+
         if ($this->Users->delete($user)) {
             $this->Flash->success(__('The user has been deleted.'));
         } else {
