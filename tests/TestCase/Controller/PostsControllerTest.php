@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\Controller;
 
-use App\Controller\PostsController;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 
@@ -22,10 +21,9 @@ class PostsControllerTest extends TestCase
      * @var list<string>
      */
     protected array $fixtures = [
-        'app.Posts',
-        'app.Projects',
         'app.Users',
-        'app.PostPhotos',
+        'app.Projects',
+        'app.Posts',
     ];
 
     /**

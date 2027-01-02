@@ -29,17 +29,28 @@ class PagesControllerTest extends TestCase
     use IntegrationTestTrait;
 
     /**
+     * Fixtures
+     *
+     * @var list<string>
+     */
+    protected array $fixtures = [
+        'app.Contents',
+    ];
+
+    /**
      * testDisplay method
      *
      * @return void
      */
-    public function testDisplay()
+    public function testDisplay(): void
     {
         Configure::write('debug', true);
         $this->get('/pages/home');
         $this->assertResponseOk();
-        $this->assertResponseContains('CakePHP');
         $this->assertResponseContains('<html>');
+        $this->assertResponseContains('Welcome to My Portfolio');
+        $this->assertResponseContains('Featured Projects');
+        $this->assertResponseContains('https://github.com/example');
     }
 
     /**

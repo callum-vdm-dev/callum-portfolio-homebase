@@ -20,10 +20,10 @@ class UsersFixture extends TestFixture
         $this->records = [
             [
                 'id' => 1,
-                'name' => 'Lorem ipsum dolor sit amet',
-                'email' => 'Lorem ipsum dolor sit amet',
-                'password' => 'Lorem ipsum dolor sit amet',
-                'role' => 'Lorem ipsum dolor sit amet',
+                'name' => 'Admin User',
+                'email' => 'admin@example.com',
+                'password' => '$2y$10$j1J6cDrZFW7WLVuIB/Q6B.gvRI3uHVOO3j1oKxgBcBjAlfwOJvqZW',
+                'role' => 'admin',
                 'created' => '2025-06-14 08:20:27',
                 'modified' => '2025-06-14 08:20:27',
             ],

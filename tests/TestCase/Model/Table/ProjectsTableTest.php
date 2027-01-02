@@ -24,10 +24,9 @@ class ProjectsTableTest extends TestCase
      * @var list<string>
      */
     protected array $fixtures = [
-        'app.Projects',
         'app.Users',
+        'app.Projects',
         'app.Posts',
-        'app.ProjectPhotos',
     ];
 
     /**
@@ -62,7 +61,28 @@ class ProjectsTableTest extends TestCase
      */
     public function testValidationDefault(): void
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $valid = $this->Projects->newEntity([
+            'title' => 'New Project',
+            'slug' => 'new-project',
+            'overview' => 'Project description.',
+            'github_url' => 'https://github.com/example/new-project',
+            'live_url' => 'https://example.com/new-project',
+            'status' => 'in_progress',
+            'user_id' => 1,
+        ]);
+        $this->assertSame([], $valid->getErrors());
+
+        $invalid = $this->Projects->newEntity([
+            'title' => '',
+            'slug' => 'Invalid Slug!',
+            'github_url' => 'javascript:alert(1)',
+            'status' => 'invalid_status',
+        ]);
+        $errors = $invalid->getErrors();
+        $this->assertArrayHasKey('title', $errors);
+        $this->assertArrayHasKey('slug', $errors);
+        $this->assertArrayHasKey('github_url', $errors);
+        $this->assertArrayHasKey('status', $errors);
     }
 
     /**
@@ -73,6 +93,23 @@ class ProjectsTableTest extends TestCase
      */
     public function testBuildRules(): void
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $duplicate = $this->Projects->newEntity([
+            'title' => 'Duplicate Slug Project',
+            'slug' => 'portfolio-homebase',
+            'status' => 'completed',
+            'user_id' => 99999,
+        ], ['validate' => false]);
+        $this->assertFalse($this->Projects->checkRules($duplicate));
+        $errors = $duplicate->getErrors();
+        $this->assertArrayHasKey('slug', $errors);
+        $this->assertArrayHasKey('user_id', $errors);
+
+        $valid = $this->Projects->newEntity([
+            'title' => 'Second Project',
+            'slug' => 'second-project',
+            'status' => 'in_progress',
+            'user_id' => 1,
+        ]);
+        $this->assertTrue($this->Projects->checkRules($valid));
     }
 }

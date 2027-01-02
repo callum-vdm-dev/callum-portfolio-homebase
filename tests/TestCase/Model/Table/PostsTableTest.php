@@ -24,10 +24,9 @@ class PostsTableTest extends TestCase
      * @var list<string>
      */
     protected array $fixtures = [
-        'app.Posts',
-        'app.Projects',
         'app.Users',
-        'app.PostPhotos',
+        'app.Projects',
+        'app.Posts',
     ];
 
     /**
@@ -62,7 +61,27 @@ class PostsTableTest extends TestCase
      */
     public function testValidationDefault(): void
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $valid = $this->Posts->newEntity([
+            'title' => 'New Post',
+            'slug' => 'new-post',
+            'text' => 'Post body content.',
+            'status' => 'draft',
+            'project_id' => 1,
+            'user_id' => 1,
+        ]);
+        $this->assertSame([], $valid->getErrors());
+
+        $invalid = $this->Posts->newEntity([
+            'title' => '',
+            'slug' => 'Invalid Slug!',
+            'status' => 'invalid_status',
+            'user_id' => '',
+        ]);
+        $errors = $invalid->getErrors();
+        $this->assertArrayHasKey('title', $errors);
+        $this->assertArrayHasKey('slug', $errors);
+        $this->assertArrayHasKey('status', $errors);
+        $this->assertArrayHasKey('user_id', $errors);
     }
 
     /**
@@ -73,6 +92,26 @@ class PostsTableTest extends TestCase
      */
     public function testBuildRules(): void
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $invalid = $this->Posts->newEntity([
+            'title' => 'Duplicate Slug Post',
+            'slug' => 'building-my-portfolio',
+            'status' => 'draft',
+            'project_id' => 99999,
+            'user_id' => 99999,
+        ], ['validate' => false]);
+        $this->assertFalse($this->Posts->checkRules($invalid));
+        $errors = $invalid->getErrors();
+        $this->assertArrayHasKey('slug', $errors);
+        $this->assertArrayHasKey('project_id', $errors);
+        $this->assertArrayHasKey('user_id', $errors);
+
+        $valid = $this->Posts->newEntity([
+            'title' => 'Second Post',
+            'slug' => 'second-post',
+            'status' => 'published',
+            'project_id' => 1,
+            'user_id' => 1,
+        ]);
+        $this->assertTrue($this->Posts->checkRules($valid));
     }
 }

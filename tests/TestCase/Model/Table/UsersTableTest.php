@@ -25,8 +25,8 @@ class UsersTableTest extends TestCase
      */
     protected array $fixtures = [
         'app.Users',
-        'app.Posts',
         'app.Projects',
+        'app.Posts',
     ];
 
     /**
@@ -61,7 +61,25 @@ class UsersTableTest extends TestCase
      */
     public function testValidationDefault(): void
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $valid = $this->Users->newEntity([
+            'name' => 'Viewer User',
+            'email' => 'viewer@example.com',
+            'password' => 'strong-password-123',
+            'role' => 'viewer',
+        ]);
+        $this->assertSame([], $valid->getErrors());
+
+        $invalid = $this->Users->newEntity([
+            'name' => '',
+            'email' => 'not-an-email',
+            'password' => '',
+            'role' => '',
+        ]);
+        $errors = $invalid->getErrors();
+        $this->assertArrayHasKey('name', $errors);
+        $this->assertArrayHasKey('email', $errors);
+        $this->assertArrayHasKey('password', $errors);
+        $this->assertArrayHasKey('role', $errors);
     }
 
     /**
@@ -72,6 +90,21 @@ class UsersTableTest extends TestCase
      */
     public function testBuildRules(): void
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $duplicate = $this->Users->newEntity([
+            'name' => 'Duplicate Admin',
+            'email' => 'admin@example.com',
+            'password' => 'strong-password-123',
+            'role' => 'admin',
+        ], ['validate' => false]);
+        $this->assertFalse($this->Users->checkRules($duplicate));
+        $this->assertArrayHasKey('email', $duplicate->getErrors());
+
+        $unique = $this->Users->newEntity([
+            'name' => 'Another User',
+            'email' => 'another@example.com',
+            'password' => 'strong-password-123',
+            'role' => 'viewer',
+        ]);
+        $this->assertTrue($this->Users->checkRules($unique));
     }
 }

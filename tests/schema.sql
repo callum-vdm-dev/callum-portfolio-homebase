@@ -1,4 +1,54 @@
--- Test database schema.
---
--- If you are not using CakePHP migrations you can put
--- your application's schema in this file and use it in tests.
+-- Test database schema (SQLite-compatible, matching schema.sql).
+
+CREATE TABLE contents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug VARCHAR(255) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    content TEXT DEFAULT NULL,
+    modified DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    type VARCHAR(50) NOT NULL DEFAULT 'text'
+);
+
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(50) NOT NULL,
+    created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    modified DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE projects (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) NOT NULL UNIQUE,
+    overview TEXT DEFAULT NULL,
+    github_url VARCHAR(255) DEFAULT NULL,
+    live_url VARCHAR(255) DEFAULT NULL,
+    status VARCHAR(50) NOT NULL DEFAULT 'in_progress',
+    start_date DATE DEFAULT NULL,
+    created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    modified DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    user_id INTEGER DEFAULT NULL,
+    CONSTRAINT FK_project_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE NO ACTION ON UPDATE CASCADE
+);
+
+CREATE INDEX idx_projects_user_id ON projects (user_id);
+
+CREATE TABLE posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) NOT NULL UNIQUE,
+    text TEXT DEFAULT NULL,
+    created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    modified DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR(50) NOT NULL DEFAULT 'draft',
+    project_id INTEGER DEFAULT NULL,
+    user_id INTEGER NOT NULL,
+    CONSTRAINT FK_post_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT FK_post_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE NO ACTION ON UPDATE CASCADE
+);
+
+CREATE INDEX idx_posts_project_id ON posts (project_id);
+CREATE INDEX idx_posts_user_id ON posts (user_id);
