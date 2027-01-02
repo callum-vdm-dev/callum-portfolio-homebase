@@ -31,12 +31,18 @@ class QuillAndHighlightTemplateTest extends TestCase
         $this->assertStringContainsString('id="post-editor-toolbar"', $output);
         $this->assertStringContainsString('name="text"', $output);
         $this->assertStringContainsString('value="&lt;p&gt;Hello world&lt;/p&gt;"', $output);
+        $this->assertStringContainsString('data-quill-editor="true"', $output);
+        $this->assertStringNotContainsString('<script', $output);
 
-        $this->assertStringContainsString("typeof quill.getSemanticHTML === 'function'", $output);
-        $this->assertStringContainsString('return quill.getSemanticHTML();', $output);
-        $this->assertStringContainsString('return quill.root.innerHTML;', $output);
-        $this->assertStringContainsString('hiddenInput.value = getEditorHtml();', $output);
-        $this->assertStringNotContainsString('hiddenInput.value = quill.root.innerHTML;', $output);
+        $scriptBlock = $view->fetch('script');
+        $this->assertStringContainsString('admin/quill-setup.js', $scriptBlock);
+
+        $quillJs = (string)file_get_contents(WWW_ROOT . 'js' . DS . 'admin' . DS . 'quill-setup.js');
+        $this->assertStringContainsString("typeof quill.getSemanticHTML === 'function'", $quillJs);
+        $this->assertStringContainsString('return quill.getSemanticHTML();', $quillJs);
+        $this->assertStringContainsString('return quill.root.innerHTML;', $quillJs);
+        $this->assertStringContainsString('hiddenInput.value = getEditorHtml();', $quillJs);
+        $this->assertStringNotContainsString('hiddenInput.value = quill.root.innerHTML;', $quillJs);
     }
 
     /**
@@ -67,11 +73,18 @@ class QuillAndHighlightTemplateTest extends TestCase
 
         $layout = (string)file_get_contents($layoutPath);
         $this->assertStringContainsString('highlight.min.js', $layout);
+        $this->assertStringContainsString('public-facing/site.js', $layout);
+        $this->assertDoesNotMatchRegularExpression('/<script(?:\s[^>]*)?>\s*(?!<\/script>)\S/', $layout);
+
+        $siteJsPath = WWW_ROOT . 'js' . DS . 'public-facing' . DS . 'site.js';
+        $this->assertFileExists($siteJsPath);
+
+        $siteJs = (string)file_get_contents($siteJsPath);
         $this->assertMatchesRegularExpression(
             '/DOMContentLoaded.*?typeof hljs !== \'undefined\'.*?hljs\.highlightAll\(\);/s',
-            $layout,
+            $siteJs,
         );
-        $this->assertStringContainsString("document.querySelectorAll('.content-dark .ql-code-block')", $layout);
-        $this->assertStringContainsString('hljs.highlightElement(el);', $layout);
+        $this->assertStringContainsString("document.querySelectorAll('.content-dark .ql-code-block')", $siteJs);
+        $this->assertStringContainsString('hljs.highlightElement(el);', $siteJs);
     }
 }

@@ -93,6 +93,7 @@ class LogoutAndAuthRedirectTest extends TestCase
         $user = $this->createTestUser();
         $this->session(['Auth' => $user]);
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
 
         $this->post('/logout');
 

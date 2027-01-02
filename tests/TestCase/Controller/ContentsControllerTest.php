@@ -47,6 +47,7 @@ class ContentsControllerTest extends TestCase
         $connection->execute('DELETE FROM contents');
 
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
         $this->session([
             'Auth' => [
                 'id' => 1,

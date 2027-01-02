@@ -28,6 +28,7 @@ class PostsController extends AppController
     {
         parent::initialize();
         $this->loadComponent('Content');
+        $this->FormProtection->setConfig('unlockedActions', ['uploadImage']);
     }
 
     /**

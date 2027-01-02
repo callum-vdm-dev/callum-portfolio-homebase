@@ -37,6 +37,7 @@ class UsersDeleteAndPasswordTest extends TestCase
 
         $this->cleanTables();
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
     }
 
     /**

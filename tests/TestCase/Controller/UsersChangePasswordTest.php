@@ -31,6 +31,7 @@ class UsersChangePasswordTest extends TestCase
         Cache::clear('rate_limit');
         $this->cleanTables();
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
     }
 
     /**

@@ -122,6 +122,7 @@ class AdminAuthorizationTest extends TestCase
 
         $this->session(['Auth' => $viewer]);
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
         $this->post('/admin/users/edit/' . $viewer->id, [
             'name' => $viewer->name,
             'email' => $viewer->email,
@@ -145,6 +146,7 @@ class AdminAuthorizationTest extends TestCase
 
         $this->session(['Auth' => $viewer]);
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
         $this->post('/admin/posts/uploadImage');
 
         $this->assertResponseCode(403);
@@ -161,6 +163,7 @@ class AdminAuthorizationTest extends TestCase
 
         $this->session(['Auth' => $viewer]);
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
         $this->post('/logout');
 
         $this->assertRedirect();
@@ -193,6 +196,7 @@ class AdminAuthorizationTest extends TestCase
         $this->createUser('admin', 'admin-post@example.com');
 
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
         $this->post('/login', [
             'email' => 'viewer-post@example.com',
             'password' => 'secret-pass-123',
@@ -201,6 +205,7 @@ class AdminAuthorizationTest extends TestCase
 
         $this->session([]);
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
         $this->post('/login', [
             'email' => 'admin-post@example.com',
             'password' => 'secret-pass-123',
@@ -237,6 +242,7 @@ class AdminAuthorizationTest extends TestCase
 
         $this->session(['Auth' => $admin]);
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
         $this->post('/admin/users/add', [
             'name' => 'New Viewer',
             'email' => 'new-viewer@example.com',
@@ -251,6 +257,7 @@ class AdminAuthorizationTest extends TestCase
 
         $this->session(['Auth' => $admin]);
         $this->enableCsrfToken();
+        $this->enableSecurityToken();
         $this->post('/admin/users/edit/' . $created->id, [
             'name' => 'Promoted Admin',
             'email' => 'new-viewer@example.com',
