@@ -15,7 +15,7 @@ $this->assign('title', $post->title);
                 <span><i class="fa fa-user me-1"></i> <?= h($post->user->name ?? 'Unknown') ?></span>
                 <span class="mx-2">|</span>
                 <span><i class="fa fa-calendar-alt me-1"></i> <?= h($post->created->format('Y-m-d')) ?></span>
-                <?php if ($post->project): ?>
+                <?php if ($post->project && $post->project->status !== 'archived'): ?>
                     <span class="mx-2">|</span>
                     <span><i class="fa fa-project-diagram me-1"></i>
                         Related Project:

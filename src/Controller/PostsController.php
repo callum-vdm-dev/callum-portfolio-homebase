@@ -8,6 +8,7 @@ use Cake\Event\EventInterface;
 use Cake\Http\Exception\BadRequestException;
 use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
+use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\TableRegistry;
 use InvalidArgumentException;
 
@@ -182,7 +183,12 @@ class PostsController extends AppController
         $this->viewBuilder()->setLayout('public');
 
         $post = $this->Posts->find()
-            ->contain(['Users', 'Projects'])
+            ->contain([
+                'Users',
+                'Projects' => static fn(SelectQuery $query): SelectQuery => $query->where([
+                    'Projects.status !=' => 'archived',
+                ]),
+            ])
             ->where(['Posts.slug' => $slug, 'Posts.status' => 'published'])
             ->first();
 
