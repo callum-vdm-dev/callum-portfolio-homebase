@@ -12,6 +12,7 @@ use Cake\ORM\Entity;
  * @property string $slug
  * @property string $title
  * @property string|null $content
+ * @property string $type
  * @property \Cake\I18n\DateTime $modified
  */
 class Content extends Entity
@@ -29,6 +30,6 @@ class Content extends Entity
         'slug' => true,
         'title' => true,
         'content' => true,
-        'modified' => true,
+        'type' => false,
     ];
 }
