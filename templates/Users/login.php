@@ -1,3 +1,6 @@
+<?php
+$this->Html->meta('robots', 'noindex, nofollow', ['block' => true]);
+?>
 <section class="main style1 special">
     <div class="container">
         <?= $this->Flash->render() ?>
