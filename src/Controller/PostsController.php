@@ -9,13 +9,13 @@ use Cake\Http\Exception\BadRequestException;
 use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
 use Cake\ORM\Query\SelectQuery;
-use Cake\ORM\TableRegistry;
 use InvalidArgumentException;
 
 /**
  * Posts Controller
  *
  * @property \App\Model\Table\PostsTable $Posts
+ * @property \App\Controller\Component\ContentComponent $Content
  */
 class PostsController extends AppController
 {
@@ -27,6 +27,7 @@ class PostsController extends AppController
     public function initialize(): void
     {
         parent::initialize();
+        $this->loadComponent('Content');
     }
 
     /**
@@ -148,9 +149,7 @@ class PostsController extends AppController
      */
     public function publicList(): void
     {
-        $this->loadComponent('Content');
-
-        $contents = TableRegistry::getTableLocator()->get('Contents');
+        $contents = $this->fetchTable('Contents');
         $contentRaw = $contents->find()
             ->where(['slug' => 'posts'])->all();
         $postsContent = $this->Content->prepareContents($contentRaw);
@@ -159,7 +158,7 @@ class PostsController extends AppController
         $query = $this->Posts->find()
             ->contain(['Users'])
             ->where(['Posts.status' => 'published'])
-            ->order(['Posts.created' => 'DESC']);
+            ->orderBy(['Posts.created' => 'DESC']);
 
         $posts = $this->paginate($query, [
             'limit' => 6,
@@ -182,6 +181,7 @@ class PostsController extends AppController
     {
         $this->viewBuilder()->setLayout('public');
 
+        /** @var \App\Model\Entity\Post|null $post */
         $post = $this->Posts->find()
             ->contain([
                 'Users',

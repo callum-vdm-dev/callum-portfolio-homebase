@@ -40,20 +40,20 @@ class UsersController extends AppController
         // regardless of POST or GET, redirect if user is logged in
         if ($result && $result->isValid()) {
             $identity = $this->Authentication->getIdentity();
-            if ($identity !== null && $identity->get('role') !== 'admin') {
+            if ($identity !== null && ($identity['role'] ?? null) !== 'admin') {
                 return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
             }
 
             // redirect after logged in
             $target = $this->Authentication->getLoginRedirect();
-            $redirect = $this->isSafeLocalRedirect($target)
+            $redirect = is_string($target) && $this->isSafeLocalRedirect($target)
                 ? $target
                 : ['controller' => 'Users', 'action' => 'dashboard'];
 
             return $this->redirect($redirect);
         }
         // display error if user submitted and authentication failed
-        if ($this->request->is('post') && !$result->isValid()) {
+        if ($this->request->is('post') && (!$result || !$result->isValid())) {
             $this->Flash->error(__('Invalid username or password'));
         }
     }
@@ -247,7 +247,7 @@ class UsersController extends AppController
     protected function getRolePatchOptions(): array
     {
         $identity = $this->Authentication->getIdentity();
-        if ($identity !== null && $identity->get('role') === 'admin') {
+        if ($identity !== null && ($identity['role'] ?? null) === 'admin') {
             return ['accessibleFields' => ['role' => true]];
         }
 

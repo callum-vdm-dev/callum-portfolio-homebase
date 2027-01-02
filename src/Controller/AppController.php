@@ -83,7 +83,7 @@ class AppController extends Controller
         }
 
         $identity = $this->Authentication->getIdentity();
-        if ($identity !== null && $identity->get('role') !== 'admin') {
+        if ($identity !== null && ($identity['role'] ?? null) !== 'admin') {
             throw new ForbiddenException(__('You are not authorized to access this area.'));
         }
     }

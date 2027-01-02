@@ -17,10 +17,10 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use Cake\Core\Configure;
+use Cake\Event\EventInterface;
 use Cake\Http\Exception\ForbiddenException;
 use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
-use Cake\ORM\TableRegistry;
 use Cake\View\Exception\MissingTemplateException;
 
 /**
@@ -28,21 +28,34 @@ use Cake\View\Exception\MissingTemplateException;
  *
  * This controller will render views from templates/Pages/
  *
+ * @property \App\Controller\Component\ContentComponent $Content
  * @link https://book.cakephp.org/5/en/controllers/pages-controller.html
  */
 class PagesController extends AppController
 {
+    /**
+     * Initialize hook method.
+     *
+     * @return void
+     */
     public function initialize(): void
     {
         parent::initialize();
         $this->loadComponent('Content');
     }
 
-    public function beforeFilter(EventInterface|\Cake\Event\EventInterface $event)
+    /**
+     * Before filter callback.
+     *
+     * @param \Cake\Event\EventInterface<\Cake\Controller\Controller> $event Event instance.
+     * @return \Cake\Http\Response|null|void
+     */
+    public function beforeFilter(EventInterface $event)
     {
         parent::beforeFilter($event);
         $this->Authentication->addUnauthenticatedActions(['display']);
     }
+
     /**
      * Displays a view
      *
@@ -72,11 +85,11 @@ class PagesController extends AppController
             $subpage = $path[1];
         }
         $this->set(compact('page', 'subpage'));
-        $this->set('pageTitle', $page === 'home' ? 'Home' : ucfirst((string) $page));
+        $this->set('pageTitle', $page === 'home' ? 'Home' : ucfirst((string)$page));
 
         //Injecting content from db into pages
         if ($page === 'home') {
-            $contents = TableRegistry::getTableLocator()->get('Contents');
+            $contents = $this->fetchTable('Contents');
             $homepageContentsRaw = $contents->find()
                 ->where(['slug' => 'homepage'])->all();
             $homepageContents = $this->Content->prepareContents($homepageContentsRaw);

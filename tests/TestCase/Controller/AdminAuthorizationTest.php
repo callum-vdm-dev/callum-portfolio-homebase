@@ -26,56 +26,6 @@ class AdminAuthorizationTest extends TestCase
         Cache::clear('default');
 
         $connection = ConnectionManager::get('test');
-        $connection->execute(<<<'SQL'
-            CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name VARCHAR(255) NOT NULL,
-                email VARCHAR(255) NOT NULL UNIQUE,
-                password VARCHAR(255) NOT NULL,
-                role VARCHAR(50) NOT NULL,
-                created DATETIME DEFAULT CURRENT_TIMESTAMP,
-                modified DATETIME DEFAULT CURRENT_TIMESTAMP
-            )
-            SQL);
-        $connection->execute(<<<'SQL'
-            CREATE TABLE IF NOT EXISTS contents (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                slug VARCHAR(255) NOT NULL,
-                title VARCHAR(255) NOT NULL,
-                content TEXT NULL,
-                modified DATETIME DEFAULT CURRENT_TIMESTAMP,
-                type VARCHAR(50) NOT NULL DEFAULT 'text'
-            )
-            SQL);
-        $connection->execute(<<<'SQL'
-            CREATE TABLE IF NOT EXISTS projects (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title VARCHAR(255) NOT NULL,
-                slug VARCHAR(255) NOT NULL UNIQUE,
-                overview TEXT NULL,
-                github_url VARCHAR(255) NULL,
-                live_url VARCHAR(255) NULL,
-                status VARCHAR(50) NOT NULL DEFAULT 'in_progress',
-                start_date DATE NULL,
-                created DATETIME DEFAULT CURRENT_TIMESTAMP,
-                modified DATETIME DEFAULT CURRENT_TIMESTAMP,
-                user_id INTEGER NULL
-            )
-            SQL);
-        $connection->execute(<<<'SQL'
-            CREATE TABLE IF NOT EXISTS posts (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title VARCHAR(255) NOT NULL,
-                slug VARCHAR(255) NOT NULL UNIQUE,
-                text TEXT NULL,
-                created DATETIME DEFAULT CURRENT_TIMESTAMP,
-                modified DATETIME DEFAULT CURRENT_TIMESTAMP,
-                status VARCHAR(50) NOT NULL DEFAULT 'draft',
-                project_id INTEGER NULL,
-                user_id INTEGER NOT NULL
-            )
-            SQL);
-
         $connection->execute('DELETE FROM posts');
         $connection->execute('DELETE FROM projects');
         $connection->execute('DELETE FROM contents');

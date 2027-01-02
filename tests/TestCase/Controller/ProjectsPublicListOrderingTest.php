@@ -25,54 +25,14 @@ class ProjectsPublicListOrderingTest extends TestCase
 
         $connection = ConnectionManager::get('test');
 
-        $connection->execute(
-            'CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name VARCHAR(255) NOT NULL,
-                email VARCHAR(255) NOT NULL,
-                password VARCHAR(255) NOT NULL,
-                role VARCHAR(50) NOT NULL DEFAULT "admin",
-                created DATETIME NULL,
-                modified DATETIME NULL
-            )',
-        );
-
-        $connection->execute(
-            'CREATE TABLE IF NOT EXISTS contents (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                slug VARCHAR(255) NOT NULL,
-                title VARCHAR(255) NOT NULL,
-                content TEXT NULL,
-                type VARCHAR(50) NULL,
-                created DATETIME NULL,
-                modified DATETIME NULL
-            )',
-        );
-
-        $connection->execute(
-            'CREATE TABLE IF NOT EXISTS projects (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title VARCHAR(255) NOT NULL,
-                slug VARCHAR(255) NOT NULL,
-                overview TEXT NULL,
-                github_url VARCHAR(255) NULL,
-                live_url VARCHAR(255) NULL,
-                status VARCHAR(50) NOT NULL DEFAULT "in_progress",
-                start_date DATE NULL,
-                end_date DATE NULL,
-                user_id INTEGER NULL,
-                created DATETIME NULL,
-                modified DATETIME NULL
-            )',
-        );
-
+        $connection->execute('DELETE FROM posts');
         $connection->execute('DELETE FROM projects');
         $connection->execute('DELETE FROM contents');
         $connection->execute('DELETE FROM users');
 
         $connection->execute(
-            'INSERT INTO users (id, name, email, password, role, created, modified)
-             VALUES (1, "Callum", "callum@example.com", "secret", "admin", "2025-01-01 00:00:00", "2025-01-01 00:00:00")',
+            "INSERT INTO users (id, name, email, password, role, created, modified)
+             VALUES (1, 'Callum', 'callum@example.com', 'secret', 'admin', '2025-01-01 00:00:00', '2025-01-01 00:00:00')",
         );
     }
 
