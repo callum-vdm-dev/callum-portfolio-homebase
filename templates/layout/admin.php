@@ -159,6 +159,12 @@
         </nav>
         <div id="layoutSidenav_content">
             <main>
+                <?php $flashHtml = $this->Flash->render(); ?>
+                <?php if ($flashHtml): ?>
+                    <div class="container-fluid px-4 mt-3">
+                        <?= $flashHtml ?>
+                    </div>
+                <?php endif; ?>
                 <?= $this->fetch('content') ?>
             </main>
         </div>
