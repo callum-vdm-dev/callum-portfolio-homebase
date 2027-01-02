@@ -113,6 +113,8 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
             // https://book.cakephp.org/5/en/security/csrf.html#cross-site-request-forgery-csrf-middleware
             ->add(new CsrfProtectionMiddleware([
                 'httponly' => true,
+                'secure' => !Configure::read('debug'),
+                'samesite' => 'Lax',
             ]))
 
             // Add the AuthenticationMiddleware. It should be after routing and body parser.
