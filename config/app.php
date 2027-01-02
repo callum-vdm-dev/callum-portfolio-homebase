@@ -130,6 +130,20 @@ return [
             'duration' => '+1 years',
             'url' => env('CACHE_CAKEMODEL_URL', null),
         ],
+
+        /*
+         * Configure the cache used for rate limiting counters.
+         * Uses a short duration so expired counter files do not accumulate
+         * indefinitely in tmp/cache/.
+         */
+        'rate_limit' => [
+            'className' => FileEngine::class,
+            'prefix' => 'myapp_rate_limit_',
+            'path' => CACHE . 'rate_limit' . DS,
+            'serialize' => true,
+            'duration' => '+10 minutes',
+            'url' => env('CACHE_RATE_LIMIT_URL', null),
+        ],
     ],
 
     /*

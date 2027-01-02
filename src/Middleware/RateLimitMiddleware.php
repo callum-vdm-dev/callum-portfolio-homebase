@@ -48,7 +48,7 @@ class RateLimitMiddleware implements MiddlewareInterface
     /**
      * Default cache configuration used to store counters.
      */
-    public const DEFAULT_CACHE = 'default';
+    public const DEFAULT_CACHE = 'rate_limit';
 
     /**
      * Default prefix for rate limit cache keys.
@@ -63,11 +63,20 @@ class RateLimitMiddleware implements MiddlewareInterface
 
     private string $prefix;
 
+    private ?string $path;
+
+    /**
+     * @var list<string>
+     */
+    private array $methods;
+
     /**
      * @param int $limit Maximum number of requests allowed per window.
      * @param int $window Rate limit window length in seconds.
      * @param string $cacheConfig Cache configuration name holding the counters.
      * @param string $prefix Prefix used for the cache keys.
+     * @param string|null $path Optional request path to restrict rate limiting to (e.g. '/login').
+     * @param list<string> $methods Optional HTTP methods to restrict rate limiting to (e.g. ['POST']).
      * @throws \InvalidArgumentException When the limit or the window is not positive.
      */
     public function __construct(
@@ -75,6 +84,8 @@ class RateLimitMiddleware implements MiddlewareInterface
         int $window = self::DEFAULT_WINDOW,
         string $cacheConfig = self::DEFAULT_CACHE,
         string $prefix = self::DEFAULT_PREFIX,
+        ?string $path = null,
+        array $methods = [],
     ) {
         if ($limit < 1) {
             throw new InvalidArgumentException('Rate limit must be at least 1 request.');
@@ -87,6 +98,11 @@ class RateLimitMiddleware implements MiddlewareInterface
         $this->window = $window;
         $this->cacheConfig = $cacheConfig;
         $this->prefix = $prefix;
+        $this->path = $path !== null ? '/' . ltrim($path, '/') : null;
+        $this->methods = array_values(array_map(
+            static fn(string $method): string => strtoupper(trim($method)),
+            $methods,
+        ));
     }
 
     /**
@@ -95,6 +111,10 @@ class RateLimitMiddleware implements MiddlewareInterface
      */
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
+        if (!$this->matches($request)) {
+            return $handler->handle($request);
+        }
+
         $now = time();
         $key = $this->cacheKey($request);
         $state = $this->readState($key, $now);
@@ -115,6 +135,30 @@ class RateLimitMiddleware implements MiddlewareInterface
         Cache::write($key, $state, $this->cacheConfig);
 
         return $handler->handle($request);
+    }
+
+    /**
+     * Determine whether the incoming request falls within this limiter's scope.
+     */
+    protected function matches(ServerRequestInterface $request): bool
+    {
+        if ($this->methods !== []) {
+            $method = strtoupper($request->getMethod());
+            if (!in_array($method, $this->methods, true)) {
+                return false;
+            }
+        }
+
+        if ($this->path !== null) {
+            $requestPath = '/' . ltrim($request->getUri()->getPath(), '/');
+            $normalizedTarget = rtrim($this->path, '/') ?: '/';
+            $normalizedRequest = rtrim($requestPath, '/') ?: '/';
+            if (strtolower($normalizedRequest) !== strtolower($normalizedTarget)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
