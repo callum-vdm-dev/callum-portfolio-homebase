@@ -4,15 +4,15 @@
 	html5up.net | @ajlkn
 	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
 -->
-<html>
+<html lang="en">
 <head>
     <title><?= h($pageTitle ?? 'My Portfolio') ?> | My Portfolio</title>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <?= $this->fetch('meta') ?>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
 
     <link rel="icon" href="<?= $this->Url->build('/images/favicon.ico') ?>" sizes="32x32">
-    <link rel="icon" href="<?= $this->Url->build('/images/favicon.svg') ?>" type="image/svg+xml">
 
     <noscript>
         <?= $this->Html->css('public-facing/noscript.css') ?>
@@ -28,7 +28,7 @@
 <nav id="nav" class="custom-navbar">
     <div class="navbar-container">
         <button class="navbar-toggle" aria-label="Toggle navigation">
-            <span class="sr-only">Toggle navigation</span>
+            <span class="visually-hidden">Toggle navigation</span>
             <i class="fas fa-bars"></i>
         </button>
         <ul class="navbar-menu">
@@ -52,7 +52,7 @@
 
 
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous"></script>
 
 <!-- Scripts -->
 <?= $this->Html->script('public-facing/jquery.min.js') ?>
@@ -64,6 +64,19 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (typeof hljs !== 'undefined') {
+            hljs.highlightAll();
+            document.querySelectorAll('.content-dark .ql-code-block').forEach(function (el) {
+                if (!el.classList.contains('hljs')) {
+                    hljs.highlightElement(el);
+                }
+            });
+        }
+    });
+</script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {

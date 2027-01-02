@@ -1,6 +1,6 @@
-<a href="javascript:void(0);" id="scrollTopBtn" class="scroll-top-btn">
-    <i class="fa fa-arrow-up"></i>
-</a>
+<button type="button" id="scrollTopBtn" class="scroll-top-btn" aria-label="Scroll to top">
+    <i class="fa fa-arrow-up" aria-hidden="true"></i>
+</button>
 
 <style>
     .scroll-top-btn {
@@ -42,6 +42,10 @@
         window.addEventListener('scroll', function () {
             const scrollTop = window.scrollY;
             const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            if (docHeight <= 0) {
+                scrollBtn.classList.remove('visible');
+                return;
+            }
             const scrollPercent = scrollTop / docHeight;
 
             if (scrollPercent >= 0.80) { //appears 80% of the way down
@@ -74,7 +78,11 @@
 
         scrollBtn.addEventListener('click', function (e) {
             e.preventDefault();
-            slowScrollToTop(2000); //change this for scroll amount of time
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                window.scrollTo(0, 0);
+            } else {
+                slowScrollToTop(2000); //change this for scroll amount of time
+            }
         });
     });
 </script>

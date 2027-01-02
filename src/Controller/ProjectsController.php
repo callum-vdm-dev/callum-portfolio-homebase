@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use Cake\Database\Expression\QueryExpression;
+use Cake\Event\EventInterface;
 use Cake\Http\Exception\NotFoundException;
 use Cake\ORM\TableRegistry;
 
@@ -14,13 +15,24 @@ use Cake\ORM\TableRegistry;
  */
 class ProjectsController extends AppController
 {
-
-    public function initialize(): void {
+    /**
+     * Initialization hook method.
+     *
+     * @return void
+     */
+    public function initialize(): void
+    {
         parent::initialize();
         $this->viewBuilder()->setHelpers(['Project']);
     }
 
-    public function beforeFilter(\Cake\Event\EventInterface $event)
+    /**
+     * Before filter callback.
+     *
+     * @param \Cake\Event\EventInterface<\Cake\Controller\Controller> $event The beforeFilter event.
+     * @return \Cake\Http\Response|null|void
+     */
+    public function beforeFilter(EventInterface $event)
     {
         parent::beforeFilter($event);
 
@@ -51,9 +63,9 @@ class ProjectsController extends AppController
      * @return \Cake\Http\Response|null|void Renders view
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function view($id = null)
+    public function view(?string $id = null)
     {
-        $project = $this->Projects->get($id, contain: ['Users', 'Posts']);
+        $project = $this->Projects->get($id, contain: ['Users', 'Posts' => ['Users']]);
         $this->viewBuilder()->setLayout('admin');
         $this->set(compact('project'));
     }
@@ -87,7 +99,7 @@ class ProjectsController extends AppController
      * @return \Cake\Http\Response|null|void Redirects on successful edit, renders view otherwise.
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function edit($id = null)
+    public function edit(?string $id = null)
     {
         $project = $this->Projects->get($id, contain: []);
         if ($this->request->is(['patch', 'post', 'put'])) {
@@ -111,7 +123,7 @@ class ProjectsController extends AppController
      * @return \Cake\Http\Response|null Redirects to index.
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function delete($id = null)
+    public function delete(?string $id = null)
     {
         $this->request->allowMethod(['post', 'delete']);
         $project = $this->Projects->get($id);
@@ -142,12 +154,12 @@ class ProjectsController extends AppController
         $query = $this->Projects->find()
             ->contain(['Users'])
             ->where(['Projects.status !=' => 'archived'])
-            ->order([
-                new QueryExpression('ISNULL(Projects.start_date) ASC'), // put entries with real start_date first
-                new QueryExpression('COALESCE(Projects.start_date, Projects.created) DESC')
+            ->orderBy([
+                new QueryExpression('CASE WHEN Projects.start_date IS NULL THEN 1 ELSE 0 END ASC'),
+                new QueryExpression('COALESCE(Projects.start_date, Projects.created) DESC'),
             ]);
         $projects = $this->paginate($query, [
-            'limit'    => 12,
+            'limit' => 12,
             'maxLimit' => 24,
         ]);
 
@@ -173,7 +185,7 @@ class ProjectsController extends AppController
                 'Users',
                 'Posts' => fn($query) => $query
                     ->where(['Posts.status' => 'published'])
-                    ->order(['Posts.created' => 'DESC']),
+                    ->orderBy(['Posts.created' => 'DESC']),
             ])
             ->where(['Projects.slug' => $slug, 'Projects.status !=' => 'archived'])
             ->first();

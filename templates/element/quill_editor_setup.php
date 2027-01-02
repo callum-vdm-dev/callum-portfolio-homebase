@@ -117,15 +117,23 @@ $toolbarId = $editorId . '-toolbar';
             quill.clipboard.dangerouslyPasteHTML(hiddenInput.value);
         }
 
+        const getEditorHtml = function () {
+            if (typeof quill.getSemanticHTML === 'function') {
+                return quill.getSemanticHTML();
+            }
+
+            return quill.root.innerHTML;
+        };
+
         // Always keep hidden input in sync with editor
-        quill.on('text-change', function() {
-            hiddenInput.value = quill.root.innerHTML;
+        quill.on('text-change', function () {
+            hiddenInput.value = getEditorHtml();
         });
 
         const form = hiddenInput.closest('form');
         if (form) {
             form.addEventListener('submit', function () {
-                hiddenInput.value = quill.root.innerHTML;
+                hiddenInput.value = getEditorHtml();
             });
         }
     });

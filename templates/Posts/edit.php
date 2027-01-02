@@ -33,7 +33,7 @@
             </div>
 
             <div class="col-md-12">
-                <label for="editor" class="form-label">Post Content</label>
+                <label for="quill-editor" class="form-label">Post Content</label>
                 <?= $this->element('quill_editor_setup', [
                     'editorId' => 'quill-editor',
                     'fieldName' => 'text',
@@ -72,7 +72,11 @@
                 <?= $this->Form->postLink(
                     __('Delete'),
                     ['action' => 'delete', $post->id],
-                    ['confirm' => __('Are you sure you want to delete this post?'), 'class' => 'btn btn-danger']
+                    [
+                        'confirm' => __('Are you sure you want to delete this post?'),
+                        'class' => 'btn btn-danger',
+                        'block' => true,
+                    ]
                 ) ?>
                 <?= $this->Html->link('Cancel', ['action' => 'index'], ['class' => 'btn btn-secondary']) ?>
             </div>

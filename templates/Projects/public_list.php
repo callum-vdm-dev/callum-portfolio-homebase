@@ -67,12 +67,12 @@ $this->assign('title', 'Projects');
                         <div class="card-footer bg-transparent border-top-0">
                             <div class="d-flex justify-content-between">
                                 <?php if ($project->live_url): ?>
-                                    <a href="<?= h($project->live_url) ?>" target="_blank" class="btn btn-primary btn-sm">
+                                    <a href="<?= h($project->live_url) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm position-relative" style="z-index: 2;">
                                         Live Demo
                                     </a>
                                 <?php endif; ?>
                                 <?php if ($project->github_url): ?>
-                                    <a href="<?= h($project->github_url) ?>" target="_blank" class="btn btn-outline-light btn-sm">
+                                    <a href="<?= h($project->github_url) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-sm position-relative" style="z-index: 2;">
                                         GitHub
                                     </a>
                                 <?php endif; ?>

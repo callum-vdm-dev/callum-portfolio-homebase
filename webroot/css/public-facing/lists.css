@@ -29,3 +29,22 @@ li.ql-indent-3 {
 }
 
 /* Add more levels as needed */
+
+/* Hide internal Quill 2 editor UI elements (backwards compatibility for legacy saved HTML) */
+.ql-ui {
+    display: none !important;
+}
+
+/* Code block styling for Quill semantic output and legacy saved blocks */
+.ql-code-block-container {
+    background-color: #282c34;
+    border-radius: 6px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1rem;
+}
+
+pre code.hljs {
+    border-radius: 6px;
+    padding: 1rem;
+}
