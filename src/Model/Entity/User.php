@@ -35,7 +35,7 @@ class User extends Entity
         'name' => true,
         'email' => true,
         'password' => true,
-        'role' => true,
+        'role' => false,
         'created' => true,
         'modified' => true,
         'posts' => true,
@@ -44,15 +44,18 @@ class User extends Entity
 
     /**
      * Needed to ensure all passwords are hashed and not store in plain text
+     *
+     * @param string $password Plain-text password.
+     * @return string|null
      */
-    protected function _setPassword(string $password) : ?string
+    protected function _setPassword(string $password): ?string
     {
         if (strlen($password) > 0) {
             return (new DefaultPasswordHasher())->hash($password);
         }
+
         return null;
     }
-
 
     /**
      * Fields that are excluded from JSON versions of the entity.

@@ -39,6 +39,11 @@ class UsersController extends AppController
         $result = $this->Authentication->getResult();
         // regardless of POST or GET, redirect if user is logged in
         if ($result && $result->isValid()) {
+            $identity = $this->Authentication->getIdentity();
+            if ($identity !== null && $identity->get('role') !== 'admin') {
+                return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
+            }
+
             // redirect after logged in
             $target = $this->Authentication->getLoginRedirect();
             $redirect = $this->isSafeLocalRedirect($target)
@@ -133,7 +138,11 @@ class UsersController extends AppController
     {
         $user = $this->Users->newEmptyEntity();
         if ($this->request->is('post')) {
-            $user = $this->Users->patchEntity($user, $this->request->getData());
+            $user = $this->Users->patchEntity(
+                $user,
+                $this->request->getData(),
+                $this->getRolePatchOptions(),
+            );
             if ($this->Users->save($user)) {
                 $this->Flash->success(__('The user has been saved.'));
 
@@ -156,7 +165,11 @@ class UsersController extends AppController
     {
         $user = $this->Users->get($id, contain: []);
         if ($this->request->is(['patch', 'post', 'put'])) {
-            $user = $this->Users->patchEntity($user, $this->request->getData());
+            $user = $this->Users->patchEntity(
+                $user,
+                $this->request->getData(),
+                $this->getRolePatchOptions(),
+            );
             if ($this->Users->save($user)) {
                 $this->Flash->success(__('The user has been saved.'));
 
@@ -197,5 +210,20 @@ class UsersController extends AppController
     {
         $this->set('authUser', $this->request->getAttribute('identity'));
         $this->viewBuilder()->setLayout('admin');
+    }
+
+    /**
+     * Returns patchEntity options permitting role assignment only for admin users.
+     *
+     * @return array<string, mixed>
+     */
+    protected function getRolePatchOptions(): array
+    {
+        $identity = $this->Authentication->getIdentity();
+        if ($identity !== null && $identity->get('role') === 'admin') {
+            return ['accessibleFields' => ['role' => true]];
+        }
+
+        return [];
     }
 }
