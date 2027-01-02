@@ -10,7 +10,6 @@
     <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
 
     <link rel="icon" href="<?= $this->Url->build('/images/favicon.ico') ?>" sizes="32x32">
-    <link rel="icon" href="<?= $this->Url->build('/images/favicon.svg') ?>" type="image/svg+xml">
 
     <?= $this->Html->css('admin/styles.css') ?>
 
