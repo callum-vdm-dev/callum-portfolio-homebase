@@ -59,12 +59,15 @@ class LogoutAndAuthRedirectTest extends TestCase
     private function createTestUser(): User
     {
         $users = $this->getTableLocator()->get('Users');
-        $user = $users->newEntity([
-            'name' => 'Admin Tester',
-            'email' => 'admin@example.com',
-            'password' => 'SecretPass123!',
-            'role' => 'admin',
-        ]);
+        $user = $users->newEntity(
+            [
+                'name' => 'Admin Tester',
+                'email' => 'admin@example.com',
+                'password' => 'SecretPass123!',
+                'role' => 'admin',
+            ],
+            ['accessibleFields' => ['password' => true, 'role' => true]],
+        );
         $users->saveOrFail($user);
 
         return $user;

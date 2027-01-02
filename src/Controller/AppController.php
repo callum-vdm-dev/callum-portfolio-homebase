@@ -17,6 +17,8 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use Cake\Controller\Controller;
+use Cake\Event\EventInterface;
+use Cake\Http\Exception\ForbiddenException;
 
 /**
  * Application Controller
@@ -24,6 +26,7 @@ use Cake\Controller\Controller;
  * Add your application-wide methods in the class below, your controllers
  * will inherit them.
  *
+ * @property \Authentication\Controller\Component\AuthenticationComponent $Authentication
  * @link https://book.cakephp.org/5/en/controllers.html#the-app-controller
  */
 class AppController extends Controller
@@ -44,10 +47,44 @@ class AppController extends Controller
         $this->loadComponent('Flash');
         $this->loadComponent('Authentication.Authentication');
 
+        $this->getEventManager()->on(
+            'Controller.startup',
+            ['priority' => 20],
+            $this->enforceAdminRole(...),
+        );
+
         /*
          * Enable the following component for recommended CakePHP form protection settings.
          * see https://book.cakephp.org/5/en/controllers/components/form-protection.html
          */
         //$this->loadComponent('FormProtection');
+    }
+
+    /**
+     * Enforce that authenticated actions (other than logout) require the admin role.
+     *
+     * Runs on `Controller.startup` after `AuthenticationComponent::startup()` so
+     * child controllers have registered their unauthenticated actions in
+     * `beforeFilter()` and unauthenticated requests are handled first.
+     *
+     * @param \Cake\Event\EventInterface<\Cake\Controller\Controller> $event Event instance.
+     * @return void
+     * @throws \Cake\Http\Exception\ForbiddenException When a non-admin user accesses an admin action.
+     */
+    protected function enforceAdminRole(EventInterface $event): void
+    {
+        $action = (string)$this->request->getParam('action');
+        if (in_array($action, $this->Authentication->getUnauthenticatedActions(), true)) {
+            return;
+        }
+
+        if ($this->getName() === 'Users' && $action === 'logout') {
+            return;
+        }
+
+        $identity = $this->Authentication->getIdentity();
+        if ($identity !== null && $identity->get('role') !== 'admin') {
+            throw new ForbiddenException(__('You are not authorized to access this area.'));
+        }
     }
 }
