@@ -150,27 +150,23 @@
 
                 </div>
             </div>
-
-            </div>
             <div class="sb-sidenav-footer">
                 <div class="small">Logged in as:</div>
-                Start Bootstrap
+                <?= h(trim((string)($this->request->getAttribute('identity')?->get('name') ?? '')) ?: 'Admin') ?>
             </div>
         </nav>
-        <div id="layoutSidenav_content">
-            <main>
-                <?php $flashHtml = $this->Flash->render(); ?>
-                <?php if ($flashHtml): ?>
-                    <div class="container-fluid px-4 mt-3">
-                        <?= $flashHtml ?>
-                    </div>
-                <?php endif; ?>
-                <?= $this->fetch('content') ?>
-            </main>
-        </div>
     </div>
-
-
+    <div id="layoutSidenav_content">
+        <main>
+            <?php $flashHtml = $this->Flash->render(); ?>
+            <?php if ($flashHtml): ?>
+                <div class="container-fluid px-4 mt-3">
+                    <?= $flashHtml ?>
+                </div>
+            <?php endif; ?>
+            <?= $this->fetch('content') ?>
+        </main>
+    </div>
 </div>
 <?= $this->fetch('postLink') ?>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
