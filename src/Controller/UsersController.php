@@ -40,10 +40,10 @@ class UsersController extends AppController
         // regardless of POST or GET, redirect if user is logged in
         if ($result && $result->isValid()) {
             // redirect after logged in
-            $redirect = $this->request->getQuery('redirect', [
-                'controller' => 'Users',
-                'action' => 'dashboard',
-            ]);
+            $target = $this->Authentication->getLoginRedirect();
+            $redirect = $this->isSafeLocalRedirect($target)
+                ? $target
+                : ['controller' => 'Users', 'action' => 'dashboard'];
 
             return $this->redirect($redirect);
         }
@@ -51,6 +51,33 @@ class UsersController extends AppController
         if ($this->request->is('post') && !$result->isValid()) {
             $this->Flash->error(__('Invalid username or password'));
         }
+    }
+
+    /**
+     * Validate that a redirect target is a safe local relative path.
+     *
+     * @param string|null $target Candidate redirect target.
+     * @return bool
+     */
+    protected function isSafeLocalRedirect(?string $target): bool
+    {
+        if ($target === null || $target === '') {
+            return false;
+        }
+
+        if (!str_starts_with($target, '/') || str_starts_with($target, '//')) {
+            return false;
+        }
+
+        if (str_contains($target, '\\') || str_contains($target, '://')) {
+            return false;
+        }
+
+        if (preg_match('/[\x00-\x1F\x7F]/', $target) === 1) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
