@@ -36,10 +36,6 @@ class User extends Entity
         'email' => true,
         'password' => false,
         'role' => false,
-        'created' => true,
-        'modified' => true,
-        'posts' => true,
-        'projects' => true,
     ];
 
     /**

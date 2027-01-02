@@ -20,7 +20,6 @@ use Cake\ORM\Entity;
  *
  * @property \App\Model\Entity\Project $project
  * @property \App\Model\Entity\User $user
- * @property \App\Model\Entity\PostPhoto[] $post_photos
  */
 class Post extends Entity
 {
@@ -37,13 +36,8 @@ class Post extends Entity
         'title' => true,
         'slug' => true,
         'text' => true,
-        'created' => true,
-        'modified' => true,
         'status' => true,
         'project_id' => true,
         'user_id' => true,
-        'project' => true,
-        'user' => true,
-        'post_photos' => true,
     ];
 }

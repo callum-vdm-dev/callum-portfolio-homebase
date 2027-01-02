@@ -22,7 +22,6 @@ use Cake\ORM\Entity;
  *
  * @property \App\Model\Entity\User $user
  * @property \App\Model\Entity\Post[] $posts
- * @property \App\Model\Entity\ProjectPhoto[] $project_photos
  */
 class Project extends Entity
 {
@@ -43,11 +42,6 @@ class Project extends Entity
         'live_url' => true,
         'status' => true,
         'start_date' => true,
-        'created' => true,
-        'modified' => true,
         'user_id' => true,
-        'user' => true,
-        'posts' => true,
-        'project_photos' => true,
     ];
 }
