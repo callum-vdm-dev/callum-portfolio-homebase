@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Cake\Event\EventInterface;
+use Cake\Http\Response;
+
 /**
  * Users Controller
  *
@@ -10,7 +13,13 @@ namespace App\Controller;
  */
 class UsersController extends AppController
 {
-    public function beforeFilter(\Cake\Event\EventInterface $event)
+    /**
+     * Before filter callback.
+     *
+     * @param \Cake\Event\EventInterface<\Cake\Controller\Controller> $event The beforeFilter event.
+     * @return \Cake\Http\Response|null|void
+     */
+    public function beforeFilter(EventInterface $event)
     {
         parent::beforeFilter($event);
         // Configure the login action to not require authentication, preventing
@@ -18,6 +27,11 @@ class UsersController extends AppController
         $this->Authentication->addUnauthenticatedActions(['login']);
     }
 
+    /**
+     * Login method
+     *
+     * @return \Cake\Http\Response|null|void Redirects on successful login, renders view otherwise.
+     */
     public function login()
     {
         $this->viewBuilder()->setLayout('public');
@@ -38,15 +52,21 @@ class UsersController extends AppController
             $this->Flash->error(__('Invalid username or password'));
         }
     }
-    public function logout()
+
+    /**
+     * Logout method
+     *
+     * @return \Cake\Http\Response|null Redirects to homepage.
+     */
+    public function logout(): ?Response
     {
+        $this->request->allowMethod(['post']);
         $result = $this->Authentication->getResult();
-        // regardless of POST or GET, redirect if user is logged in
         if ($result && $result->isValid()) {
             $this->Authentication->logout();
-
-            return $this->redirect(['controller' => 'Pages', 'action' => 'display']);
         }
+
+        return $this->redirect('/');
     }
 
     /**
@@ -70,7 +90,7 @@ class UsersController extends AppController
      * @return \Cake\Http\Response|null|void Renders view
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function view($id = null)
+    public function view(?string $id = null)
     {
         $user = $this->Users->get($id, contain: ['Posts', 'Projects']);
         $this->viewBuilder()->setLayout('admin');
@@ -105,7 +125,7 @@ class UsersController extends AppController
      * @return \Cake\Http\Response|null|void Redirects on successful edit, renders view otherwise.
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function edit($id = null)
+    public function edit(?string $id = null)
     {
         $user = $this->Users->get($id, contain: []);
         if ($this->request->is(['patch', 'post', 'put'])) {
@@ -128,7 +148,7 @@ class UsersController extends AppController
      * @return \Cake\Http\Response|null Redirects to index.
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function delete($id = null)
+    public function delete(?string $id = null)
     {
         $this->request->allowMethod(['post', 'delete']);
         $user = $this->Users->get($id);
@@ -141,7 +161,13 @@ class UsersController extends AppController
         return $this->redirect(['action' => 'index']);
     }
 
-    public function dashboard(){
+    /**
+     * Dashboard method
+     *
+     * @return \Cake\Http\Response|null|void Renders view
+     */
+    public function dashboard()
+    {
         $this->set('authUser', $this->request->getAttribute('identity'));
         $this->viewBuilder()->setLayout('admin');
     }
