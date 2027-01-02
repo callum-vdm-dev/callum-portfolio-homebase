@@ -162,6 +162,129 @@ class RateLimitMiddlewareTest extends TestCase
     }
 
     /**
+     * A path- and method-scoped limiter only counts matching requests and
+     * normalizes trailing slashes and case so /login/ or /LOGIN cannot bypass it.
+     */
+    public function testPathAndMethodScopedLimiterOnlyCountsMatchingRequests(): void
+    {
+        $loginLimiter = new RateLimitMiddleware(
+            limit: 2,
+            window: 600,
+            cacheConfig: self::CACHE,
+            prefix: 'rate_limit_login_',
+            path: '/login',
+            methods: ['POST'],
+        );
+        $ip = '203.0.113.40';
+
+        // Non-matching paths and HTTP methods do not consume the login bucket.
+        for ($i = 0; $i < 5; $i++) {
+            $this->assertSame(
+                200,
+                $loginLimiter->process($this->request($ip, '/', 'GET'), $this->handler())->getStatusCode(),
+            );
+            $this->assertSame(
+                200,
+                $loginLimiter->process($this->request($ip, '/login', 'GET'), $this->handler())->getStatusCode(),
+            );
+            $this->assertSame(
+                200,
+                $loginLimiter->process($this->request($ip, '/contact', 'POST'), $this->handler())->getStatusCode(),
+            );
+        }
+
+        // First two POST /login requests succeed; the third is throttled.
+        $this->assertSame(
+            200,
+            $loginLimiter->process($this->request($ip, '/login', 'POST'), $this->handler())->getStatusCode(),
+        );
+        $this->assertSame(
+            200,
+            $loginLimiter->process($this->request($ip, '/login/', 'POST'), $this->handler())->getStatusCode(),
+        );
+        $this->assertSame(
+            429,
+            $loginLimiter->process($this->request($ip, '/login', 'POST'), $this->handler())->getStatusCode(),
+        );
+        $this->assertSame(
+            429,
+            $loginLimiter->process($this->request($ip, '/LOGIN', 'POST'), $this->handler())->getStatusCode(),
+        );
+
+        // GET / is still unaffected by the throttled login bucket.
+        $this->assertSame(
+            200,
+            $loginLimiter->process($this->request($ip, '/', 'GET'), $this->handler())->getStatusCode(),
+        );
+    }
+
+    /**
+     * Login and global rate-limit buckets track counters independently.
+     */
+    public function testLoginAndGlobalBucketsAreIndependent(): void
+    {
+        $loginLimiter = new RateLimitMiddleware(
+            limit: 2,
+            window: 600,
+            cacheConfig: self::CACHE,
+            prefix: 'rate_limit_login_',
+            path: '/login',
+            methods: ['POST'],
+        );
+        $globalLimiter = new RateLimitMiddleware(
+            limit: 4,
+            window: 600,
+            cacheConfig: self::CACHE,
+            prefix: 'rate_limit_',
+        );
+        $stackHandler = new class ($globalLimiter, $this->handler()) implements RequestHandlerInterface {
+            public function __construct(
+                private RateLimitMiddleware $globalLimiter,
+                private RequestHandlerInterface $inner,
+            ) {
+            }
+
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                return $this->globalLimiter->process($request, $this->inner);
+            }
+        };
+        $ip = '203.0.113.41';
+
+        // Two POST /login requests pass both buckets (login: 2/2, global: 2/4).
+        $this->assertSame(
+            200,
+            $loginLimiter->process($this->request($ip, '/login', 'POST'), $stackHandler)->getStatusCode(),
+        );
+        $this->assertSame(
+            200,
+            $loginLimiter->process($this->request($ip, '/login', 'POST'), $stackHandler)->getStatusCode(),
+        );
+
+        // Third POST /login is rejected by the login bucket without consuming the global bucket.
+        $this->assertSame(
+            429,
+            $loginLimiter->process($this->request($ip, '/login', 'POST'), $stackHandler)->getStatusCode(),
+        );
+
+        // Two GET / requests still pass the global bucket (global: 3/4, 4/4).
+        $this->assertSame(
+            200,
+            $loginLimiter->process($this->request($ip, '/', 'GET'), $stackHandler)->getStatusCode(),
+        );
+        $this->assertSame(
+            200,
+            $loginLimiter->process($this->request($ip, '/', 'GET'), $stackHandler)->getStatusCode(),
+        );
+
+        // Fifth total request hitting the global bucket is rejected with 429.
+        $this->assertSame(
+            429,
+            $loginLimiter->process($this->request($ip, '/', 'GET'), $stackHandler)->getStatusCode(),
+        );
+    }
+
+    /**
      * Build a handler that always responds 200.
      */
     private function handler(): RequestHandlerInterface
@@ -178,13 +301,16 @@ class RateLimitMiddlewareTest extends TestCase
     }
 
     /**
-     * Build a request for the given client IP.
+     * Build a request for the given client IP, URL path, and HTTP method.
      */
-    private function request(string $ip): ServerRequest
+    private function request(string $ip, string $url = '/', string $method = 'GET'): ServerRequest
     {
         return new ServerRequest([
-            'environment' => ['REMOTE_ADDR' => $ip],
-            'url' => '/',
+            'environment' => [
+                'REMOTE_ADDR' => $ip,
+                'REQUEST_METHOD' => $method,
+            ],
+            'url' => $url,
         ]);
     }
 }

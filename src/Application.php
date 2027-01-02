@@ -73,6 +73,9 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
     public function middleware(MiddlewareQueue $middlewareQueue): MiddlewareQueue
     {
         $middlewareQueue
+            // Outermost so 200, 302, 403, 404, 429, and 500 responses all include security headers.
+            ->add(new SecurityHeadersMiddleware())
+
             // Catch any exceptions in the lower layers,
             // and make an error page/response
             ->add(new ErrorHandlerMiddleware(Configure::read('Error'), $this))
@@ -81,6 +84,19 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
             ->add(new AssetMiddleware([
                 'cacheTime' => Configure::read('Asset.cacheTime'),
             ]))
+
+            // Tightly throttle POST /login before routing, CSRF, DB lookup, or bcrypt runs.
+            ->add(new RateLimitMiddleware(
+                limit: 10,
+                window: RateLimitMiddleware::DEFAULT_WINDOW,
+                cacheConfig: RateLimitMiddleware::DEFAULT_CACHE,
+                prefix: 'rate_limit_login_',
+                path: '/login',
+                methods: ['POST'],
+            ))
+
+            // Global per-IP rate limit across all application routes.
+            ->add(new RateLimitMiddleware())
 
             // Add routing middleware.
             // If you have a large number of routes connected, turning on routes
@@ -100,11 +116,7 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
             ]))
 
             // Add the AuthenticationMiddleware. It should be after routing and body parser.
-            ->add(new AuthenticationMiddleware($this))
-            // Add the RateLimitMiddleware to limit requests per IP
-            ->add(new RateLimitMiddleware())
-            // Add security headers middleware to set security headers
-            ->add(new SecurityHeadersMiddleware());
+            ->add(new AuthenticationMiddleware($this));
 
         return $middlewareQueue;
     }
