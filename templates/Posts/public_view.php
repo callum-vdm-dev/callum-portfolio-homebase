@@ -3,6 +3,9 @@
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Post $post
  */
+
+use App\Utility\HtmlSanitizer;
+
 $this->assign('title', $post->title);
 ?>
 
@@ -31,7 +34,7 @@ $this->assign('title', $post->title);
 
         <!-- Blog Content -->
         <div class="content-dark mb-5">
-            <?= $post->text ?>
+            <?= HtmlSanitizer::sanitizeHtml($post->text) ?>
         </div>
 
         <!-- Back Button -->

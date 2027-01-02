@@ -3,6 +3,10 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use App\Utility\HtmlSanitizer;
+use ArrayObject;
+use Cake\Datasource\EntityInterface;
+use Cake\Event\EventInterface;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -114,5 +118,22 @@ class PostsTable extends Table
         $rules->add($rules->existsIn(['user_id'], 'Users'), ['errorField' => 'user_id']);
 
         return $rules;
+    }
+
+    /**
+     * Sanitize rich-text HTML in the post body before saving.
+     *
+     * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event The beforeSave event.
+     * @param \Cake\Datasource\EntityInterface $entity The entity being saved.
+     * @param \ArrayObject<string, mixed> $options Save options.
+     * @return void
+     */
+    public function beforeSave(EventInterface $event, EntityInterface $entity, ArrayObject $options): void
+    {
+        $text = $entity->get('text');
+
+        if (is_string($text)) {
+            $entity->set('text', HtmlSanitizer::sanitizeHtml($text));
+        }
     }
 }

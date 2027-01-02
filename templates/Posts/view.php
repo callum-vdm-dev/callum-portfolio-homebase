@@ -3,6 +3,8 @@
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Post $post
  */
+
+use App\Utility\HtmlSanitizer;
 ?>
 <div class="container-fluid px-4">
     <h1 class="mt-4"><?= h($post->title) ?></h1>
@@ -59,7 +61,7 @@
 
             <h5 class="mt-4">Post Content</h5>
             <blockquote class="blockquote p-3 bg-light border rounded">
-                <?= $post->text ?>
+                <?= HtmlSanitizer::sanitizeHtml($post->text) ?>
             </blockquote>
         </div>
     </div>

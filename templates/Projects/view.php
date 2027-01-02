@@ -3,6 +3,8 @@
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Project $project
  */
+
+use App\Utility\HtmlSanitizer;
 ?>
 <div class="container-fluid px-4">
     <h1 class="mt-4"><?= h($project->title) ?></h1>
@@ -40,7 +42,7 @@
 
             <h5 class="mt-4">Project Overview</h5>
             <blockquote class="blockquote p-3 bg-light border rounded">
-                <?= $project->overview ?>
+                <?= HtmlSanitizer::sanitizeHtml($project->overview) ?>
             </blockquote>
         </div>
     </div>
