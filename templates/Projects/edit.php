@@ -32,7 +32,7 @@
             </div>
 
             <div class="col-md-12">
-                <label for="editor" class="form-label">Project Overview</label>
+                <label for="quill-editor" class="form-label">Project Overview</label>
                 <?= $this->element('quill_editor_setup', [
                     'editorId' => 'quill-editor',
                     'fieldName' => 'overview',

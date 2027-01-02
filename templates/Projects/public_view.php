@@ -14,7 +14,7 @@ $githubUrl = HtmlSanitizer::sanitizeUrl($project->github_url);
     <div class="container">
         <!-- Header -->
         <div class="text-center mb-5">
-            <h2 class="mb-3 text-light"><?= h($project->title) ?></h2>
+            <h1 class="mb-3 text-light"><?= h($project->title) ?></h1>
             <div class="project-meta d-inline-flex flex-wrap justify-content-center align-items-center small text-muted">
     <span class="badge bg-<?= $project->status === 'completed' ? 'success' : 'warning' ?>">
       <?php
@@ -128,8 +128,8 @@ $githubUrl = HtmlSanitizer::sanitizeUrl($project->github_url);
                                             </div>
                                         </div>
                                         <div>
-                                            <a href="<?= $this->Url->build(['controller' => 'Posts', 'action' => 'publicView', $post->slug]) ?>" class="btn btn-outline-light btn-square">
-                                                <i class="fa fa-arrow-right"></i>
+                                            <a href="<?= $this->Url->build(['controller' => 'Posts', 'action' => 'publicView', $post->slug]) ?>" class="btn btn-outline-light btn-square" aria-label="<?= h(__('Read {0}', $post->title)) ?>">
+                                                <i class="fa fa-arrow-right" aria-hidden="true"></i>
                                             </a>
                                         </div>
                                     </div>
