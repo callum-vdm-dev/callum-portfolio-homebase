@@ -47,9 +47,9 @@
             <a class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
                 <li>
-                    <a class="dropdown-item d-flex justify-content-between align-items-center" href="#!">
-                        Settings
-                        <i class="fa-solid fa-gear"></i>
+                    <a class="dropdown-item d-flex justify-content-between align-items-center" href="<?= $this->Url->build(['controller' => 'Users', 'action' => 'changePassword']) ?>">
+                        Change Password
+                        <i class="fa-solid fa-key"></i>
                     </a>
                 </li>
                 <li><hr class="dropdown-divider" /></li>
@@ -146,6 +146,10 @@
                     <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Users', 'action' => 'index']) ?>">
                         <div class="sb-nav-link-icon"><i class="fa-solid fa-user"></i></div>
                         View Users
+                    </a>
+                    <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Users', 'action' => 'changePassword']) ?>">
+                        <div class="sb-nav-link-icon"><i class="fa-solid fa-key"></i></div>
+                        Change Password
                     </a>
 
                 </div>

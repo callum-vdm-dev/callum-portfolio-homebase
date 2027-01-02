@@ -119,6 +119,7 @@ return function (RouteBuilder $routes): void {
 
     $routes->connect('/admin/users', ['controller' => 'Users', 'action' => 'index']);
     $routes->connect('/admin/users/add', ['controller' => 'Users', 'action' => 'add']);
+    $routes->connect('/admin/users/change-password', ['controller' => 'Users', 'action' => 'changePassword']);
     $routes->connect('/admin/users/edit/*', ['controller' => 'Users', 'action' => 'edit']);
     $routes->connect('/admin/users/view/*', ['controller' => 'Users', 'action' => 'view']);
     $routes->connect('/admin/users/delete/*', ['controller' => 'Users', 'action' => 'delete']);
